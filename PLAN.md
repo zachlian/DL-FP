@@ -19,6 +19,18 @@ Zero-shot inference with official weights on NYUv2 (654) and KITTI Eigen (652), 
 
 Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corrupted images. ETH3D (clean only) is in scope now that it is downloaded.
 
+## Start here (handoff for the next session)
+
+- Env: `C:/Users/45685/anaconda3/envs/monodepth/python.exe` (Python 3.10, torch 2.5.1+cu124). Data in `data/`, weights in `weights/` + HF cache.
+- ETH3D download may still be running; if `data/eth3d/eth3d.tar.part*` exist, resume with
+  `python scripts/download_parallel.py https://share.phys.ethz.ch/~pf/bingkedata/marigold/evaluation_dataset/eth3d/eth3d.tar data/eth3d/eth3d.tar --conn 4`
+  (same `--conn 4`!), then `python scripts/check_data.py --datasets eth3d`.
+- Next: Phase 2. Write `src/align.py` + `src/metrics.py` (port Marigold `script/depth/eval.py` logic: LS scale+shift,
+  disparity-space option, clip to dataset range, AbsRel / δ1 / RMSE), then `scripts/run_eval.py` saving per-image metrics CSV.
+  Reproduce the papers' NYU/KITTI numbers: DA V2-L (disparity alignment), Marigold v1-0 50 steps × ens 10 at processing_res 0
+  (~12.5 h, run overnight), Depth Pro. Look up the reported numbers in each paper and build the reported-vs-reproduced table.
+- Log AI usage in `docs/ai_usage.md` and every deviation in `docs/deviations.md` as you go.
+
 ## Progress log
 
 - [x] 12/10 Read TA rules (proposal deck + final-project PDF); repo initialised
@@ -29,7 +41,9 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
   - Robustness estimate (16 conditions × NYU 654 + KITTI 697): DA V2-L ~4.2 h, Depth Pro ~4.1 h, Marigold 4-step ~2.6 h ≈ 11 h
   - Marigold paper setting on full NYU+KITTI ≈ 12.5 h (one overnight run) for the reproduction table
   - Note: cv2.imread/imwrite fail on non-ASCII paths (桌面) → always use `src/io_utils.py`
-- [ ] Phase 1 data
+- [x] 12/10 Phase 1 data (NYUv2, KITTI): `src/datasets.py` reads the Marigold eval tars directly; 654 / 652 samples,
+  RGB–GT alignment checked visually (`outputs/check_data/`), stats in `results/data_check.csv`
+  - ETH3D: download slow (server ~1 MB/s, ETA ~10 h, `scripts/download_parallel.py`); check it when done
 - [ ] Phase 2 reproduction gate
 - [ ] Phase 3 benchmark
 - [ ] Phase 4 robustness
@@ -63,9 +77,19 @@ Submission
 
 ## Evaluation protocol (fixed for all models)
 
-- NYUv2: Eigen crop, depth range 1e-3–10 m. KITTI: Garg crop, depth range 1e-3–80 m.
+Data, masks and alignment follow the Marigold evaluation code (`third_party/Marigold/src/dataset`, `script/depth/eval.py`); implemented in `src/datasets.py`.
+
+| | images | depth range | mask | input to models |
+|---|---|---|---|---|
+| NYUv2 test | 654 | 1e-3–10 m | Eigen crop [45:471, 41:601] | 640×480 |
+| KITTI Eigen test | 652 (697 listed, 45 without GT) | 1e-5–80 m | Eigen crop (relative coords) | benchmark crop 1216×352 |
+| ETH3D | 454 | > 1e-5 m | all valid laser points | 6048×4032 (models resize internally) |
+
 - Each model runs at its own native processing resolution; prediction resized to GT resolution (bilinear).
-- Relative models are aligned with least-squares scale + shift in their native output space (DA V2: disparity, Marigold: depth), as in their papers. A second table aligns all models in the same space as a check.
+  Marigold paper setting: `processing_res 0` (= input resolution) for NYU/KITTI, 756 for ETH3D — not 768.
+- Alignment: least squares scale + shift on valid pixels; after alignment clip to the dataset depth range, then to > 1e-6.
+  ETH3D alignment at max 1024 px resolution (as in Marigold).
+- Relative models are aligned in their native output space (DA V2: disparity, Marigold: depth), as in their papers. A second table aligns all models in the same space as a check.
 - Metric models (Depth Pro, DA V2 metric) are reported both raw and aligned.
 - Metrics: AbsRel, δ1, RMSE; latency (median, after warm-up, CUDA sync), peak VRAM, #params.
 - Corruptions follow RoboDepth definitions, fixed seeds, generated on the fly (not stored).
