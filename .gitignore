@@ -1,0 +1,26 @@
+# Datasets, weights and large outputs never go into git (TA rule: zip must not include datasets)
+data/
+weights/
+checkpoints/
+outputs/
+*.npy
+*.npz
+*.pt
+*.pth
+*.safetensors
+
+# Course material from the TA (kept locally only)
+2026-DL-final-project*.pptx
+2026-DL-final-project*.pdf
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

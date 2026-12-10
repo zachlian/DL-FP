@@ -1,0 +1,10 @@
+[submodule "third_party/Depth-Anything-V2"]
+	path = third_party/Depth-Anything-V2
+	url = https://github.com/DepthAnything/Depth-Anything-V2.git
+[submodule "third_party/ml-depth-pro"]
+	path = third_party/ml-depth-pro
+	url = https://github.com/apple/ml-depth-pro.git
+	ignore = untracked
+[submodule "third_party/Marigold"]
+	path = third_party/Marigold
+	url = https://github.com/prs-eth/Marigold.git
