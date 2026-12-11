@@ -25,7 +25,13 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
 - All data downloaded and checked (NYUv2, KITTI, ETH3D).
 - Phase 2 done (`docs/reproduction.md`). Clean-set predictions for NYU/KITTI are in `outputs/preds/` (not in git).
 - Phase 3 done: `results/benchmark.md` (`python scripts/make_main_table.py`), figure `outputs/figures/speed_accuracy.png`.
-- Next: Phase 4 robustness (corruptions on NYU/KITTI, re-use `scripts/run_eval.py`).
+- Next: Phase 4 robustness. Planned scope (proposal): RoboDepth-style corruptions, 5 types × 3 severities (+ clean =
+  16 conditions) on NYU 654 + KITTI 652, models DA V2-L, Depth Pro fp16, Marigold v1-1 4 steps (configs already in
+  `src/configs.py`). Estimated GPU time ~11 h (Phase 0 numbers) → one overnight background run.
+  To do: corruption module (seeded, deterministic), a `--corruption TYPE --severity N` option in `scripts/run_eval.py`
+  (run name suffix, clean runs from Phases 2–3 re-used as severity 0), a runner script, then corruption curves
+  (AbsRel / δ1 vs severity, per model) and a relative-drop table. Check a few corrupted images visually first.
+- Schedule: Phases 0–3 finished 12/11, ahead of the plan (Phase 3–4 slot is 12/16–12/19).
 - Log AI usage in `docs/ai_usage.md` and every deviation in `docs/deviations.md` as you go.
 
 ## Progress log
