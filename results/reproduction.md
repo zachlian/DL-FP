@@ -11,3 +11,6 @@
 | Marigold v1-0 (w/ ensemble) | kitti | ls_depth | 0.099 | 0.099 | -0.000 | 0.916 | 0.915 | -0.001 | done |
 | Marigold v1-0 (w/ ensemble) | eth3d | ls_depth | 0.065 | 0.061 | -0.004 | 0.960 | 0.961 | +0.001 | done |
 | Depth Pro | eth3d | raw | – | 0.378 |  | 0.415 | 0.334 | -0.081 | done |
+| Marigold v1-0 (w/o ensemble) | nyuv2 | ls_depth | 0.060 | 0.059 | -0.001 | 0.959 | 0.959 | +0.000 | done |
+| Marigold v1-0 (w/o ensemble) | kitti | ls_depth | 0.105 | 0.111 | +0.006 | 0.904 | 0.896 | -0.008 | done |
+| Marigold v1-0 (w/o ensemble) | eth3d | ls_depth | 0.071 | 0.068 | -0.003 | 0.951 | 0.955 | +0.004 | done |

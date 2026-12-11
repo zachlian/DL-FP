@@ -10,3 +10,6 @@ Marigold v1-0 (w/ ensemble),marigold_v1-0_s50_e10,nyuv2,ls_depth,0.055,0.964,Mar
 Marigold v1-0 (w/ ensemble),marigold_v1-0_s50_e10,kitti,ls_depth,0.099,0.916,Marigold (arXiv 2312.02145) Table 1,
 Marigold v1-0 (w/ ensemble),marigold_v1-0_s50_e10,eth3d,ls_depth,0.065,0.960,Marigold (arXiv 2312.02145) Table 1,
 Depth Pro,depthpro_fp16_range0.1-200,eth3d,raw,,0.415,Depth Pro (arXiv 2410.02073) Table 1,"metric delta1 without alignment, ETH3D depth cap 0.1-200 m (Table 18); paper reports no NYUv2 / KITTI zero-shot numbers (KITTI appears in its dataset list, Table 15: check if it is training data)"
+Marigold v1-0 (w/o ensemble),marigold_v1-0_s50_e1,nyuv2,ls_depth,0.06,0.959,Marigold (arXiv 2312.02145) Table 1,
+Marigold v1-0 (w/o ensemble),marigold_v1-0_s50_e1,kitti,ls_depth,0.105,0.904,Marigold (arXiv 2312.02145) Table 1,
+Marigold v1-0 (w/o ensemble),marigold_v1-0_s50_e1,eth3d,ls_depth,0.071,0.951,Marigold (arXiv 2312.02145) Table 1,

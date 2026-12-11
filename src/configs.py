@@ -21,10 +21,14 @@ CONFIGS: dict[str, tuple[str, dict, dict]] = {
     "depthpro_fp16": ("depthpro", dict(fp16=True), {}),
     "depthpro_fp32": ("depthpro", dict(fp16=False), {}),  # precision check only
     "marigold_v1-1_s1_e1": ("marigold", dict(version="v1-1", steps=1, ensemble=1), {}),
+    # diffusers defaults of each checkpoint (model_index.json): v1-1 4 steps, v1-0 10 steps, 768 px
     "marigold_v1-1_s4_e1": ("marigold", dict(version="v1-1", steps=4, ensemble=1), {}),
     "marigold_v1-0_s10_e1": ("marigold", dict(version="v1-0", steps=10, ensemble=1), {}),
     "marigold_v1-0_s50_e10": ("marigold", MARIGOLD_PAPER,
                               {"eth3d": dict(processing_resolution=760)}),
+    # paper Table 1 "w/o ensemble" row: same setting, one run
+    "marigold_v1-0_s50_e1": ("marigold", {**MARIGOLD_PAPER, "ensemble": 1},
+                             {"eth3d": dict(processing_resolution=760)}),
 }
 
 

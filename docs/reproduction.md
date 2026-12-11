@@ -9,6 +9,9 @@ depth caps and metrics; see `PLAN.md` → Evaluation protocol). RTX 3060 Ti 8 GB
 | Marigold v1-0 (50 steps × ens 10) | NYUv2 | depth LS | 0.055 | 0.055 | +0.000 | 0.964 | 0.964 | −0.000 |
 | | KITTI | depth LS | 0.099 | 0.099 | −0.000 | 0.916 | 0.915 | −0.001 |
 | | ETH3D | depth LS | 0.065 | 0.061 | −0.004 | 0.960 | 0.961 | +0.001 |
+| Marigold v1-0 (50 steps, no ensemble)† | NYUv2 | depth LS | 0.060 | 0.059 | −0.001 | 0.959 | 0.959 | +0.000 |
+| | KITTI | depth LS | 0.105 | 0.111 | +0.006 | 0.904 | 0.896 | −0.008 |
+| | ETH3D | depth LS | 0.071 | 0.068 | −0.003 | 0.951 | 0.955 | +0.004 |
 | Depth Anything V2-L | NYUv2 | disparity LS | 0.045 | 0.043 | −0.002 | 0.979 | 0.979 | −0.000 |
 | | KITTI | disparity LS | 0.074 | 0.080 | +0.006 | 0.946 | 0.944 | −0.002 |
 | | ETH3D | disparity LS | 0.131 | 0.052 | −0.079 | 0.865 | 0.983 | +0.118 |
@@ -17,6 +20,8 @@ depth caps and metrics; see `PLAN.md` → Evaluation protocol). RTX 3060 Ti 8 GB
 | Depth Anything V2-S | NYUv2 | disparity LS | 0.053 | 0.051 | −0.002 | 0.973 | 0.973 | +0.000 |
 | | KITTI | disparity LS | 0.078 | 0.087 | +0.009 | 0.936 | 0.929 | −0.007 |
 | Depth Pro | ETH3D (0.1–200 m) | none (metric) | (0.327)* | 0.378 | | 0.415 | 0.334 | −0.081 |
+
+† Added in Phase 3 (run 12/11). A single sample depends on the noise seed (we use one seed, 1234), so small gaps are expected.
 
 \* Depth Pro AbsRel on ETH3D is from its appendix table and was not checked verbatim; δ1 (Table 1) is the main number.
 Depth Pro reports no NYUv2 / KITTI zero-shot numbers, so it has no reproduction target there

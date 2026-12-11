@@ -24,7 +24,8 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
 - Env: `C:/Users/45685/anaconda3/envs/monodepth/python.exe` (Python 3.10, torch 2.5.1+cu124). Data in `data/`, weights in `weights/` + HF cache.
 - All data downloaded and checked (NYUv2, KITTI, ETH3D).
 - Phase 2 done (`docs/reproduction.md`). Clean-set predictions for NYU/KITTI are in `outputs/preds/` (not in git).
-- Next: Phase 3 benchmark (re-use `scripts/run_eval.py`; preds in `outputs/preds/` allow re-scoring without inference).
+- Phase 3 done: `results/benchmark.md` (`python scripts/make_main_table.py`), figure `outputs/figures/speed_accuracy.png`.
+- Next: Phase 4 robustness (corruptions on NYU/KITTI, re-use `scripts/run_eval.py`).
 - Log AI usage in `docs/ai_usage.md` and every deviation in `docs/deviations.md` as you go.
 
 ## Progress log
@@ -53,7 +54,17 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
     - Marigold ETH3D 0.061 / 0.961 (paper 0.065 / 0.960); DA V2-L 0.052 / 0.983 (paper 0.131 / 0.865, different ETH3D protocol)
     - Depth Pro ETH3D raw δ1 0.334 (paper 0.415): not fp16 (fp32 identical on 50 images); per-image δ1 is bimodal (scale/focal) → A2
   - [x] DA V2-S/B on NYU/KITTI; KITTI gap +0.006..0.009 for all sizes = crop protocol (Garg crop gives 0.069 for V2-L)
-- [ ] Phase 3 benchmark
+- [x] 12/11 Phase 3 benchmark (`bash scripts/run_benchmark.sh`, ~5 h; tables `results/benchmark.md`, figure
+  `outputs/figures/speed_accuracy.png`)
+  - Added: DA V2-S/B ETH3D, DA V2-L metric indoor (NYU, ETH3D) / outdoor (KITTI, ETH3D), Marigold v1-1 1 / 4 steps,
+    v1-0 10 steps (diffusers defaults, 768 px), v1-0 50 steps no ensemble (paper row, matches within 0.006)
+  - Accuracy (protocol alignment, AbsRel): best NYU DA V2-L 0.043, KITTI Depth Pro 0.074, ETH3D DA V2-L 0.052
+  - Speed: DA V2-S 0.05 s … Marigold paper setting 32–42 s per image; Marigold 1-step is close to its paper setting on
+    NYU/ETH3D (0.058 vs 0.055, 0.066 vs 0.061) but not on KITTI (0.131 vs 0.099)
+  - Same alignment for all: relative models only make sense in their own output space (DA V2 in depth LS 0.17–0.24,
+    Marigold in disparity LS 0.18–0.27) — say this in the slides
+  - Raw metric: Depth Pro best on NYU (δ1 0.935); DA V2 metric outdoor best on KITTI (0.849); all metric models
+    fail on ETH3D without alignment (δ1 ≤ 0.36) → A2
 - [ ] Phase 4 robustness
 - [ ] Phase 5 extended analysis
 - [ ] Phase 6 slides + video + submission

@@ -1,0 +1,26 @@
+{
+  "config": "dav2_metric_outdoor_vitl",
+  "run": "dav2_metric_outdoor_vitl",
+  "dataset": "eth3d",
+  "space": "metric_depth",
+  "native_align": "raw",
+  "kwargs": {
+    "encoder": "vitl",
+    "metric": "outdoor"
+  },
+  "n_images": 454,
+  "n_dataset": 454,
+  "limit": null,
+  "gt_focal": false,
+  "depth_range": [
+    1e-05,
+    Infinity
+  ],
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "torch": "2.5.1+cu124",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "peak_vram_gb": 1.829115390777588,
+  "params_m": 335.315649,
+  "latency_median_s": 0.7051095999995596,
+  "latency_mean_s": 0.6817566783663215
+}

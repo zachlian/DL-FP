@@ -25,3 +25,5 @@ implementations (Topic 3) and to explain changes from the proposal (common requi
 | Depth Anything V2 | Evaluation code not released; paper does not state the alignment | LS scale + shift in disparity space (MiDaS / DA V1 protocol), Marigold crops / caps | Closest documented protocol |
 | Depth Pro | Paper reports no NYUv2 / KITTI zero-shot numbers | We report raw metric and LS-aligned numbers; reproduction checked on ETH3D δ1 only | Only overlap with the paper |
 | All | Each paper's own evaluation code | One shared evaluation code (same crops, masks, depth caps, metrics) | TA rule: identical evaluation protocol |
+| Marigold (fast configs) | Paper reports 50 steps × ensemble 10 at native resolution | 1 / 4 / 10 steps at the diffusers default 768 px, no ensemble | Speed–accuracy trade-off; resolution and steps change together (stated in table + figure) |
+| Depth Anything V2 | Short side 518, aspect ratio kept (official `infer_image`) | Same | Not a deviation, but KITTI input becomes 1792×518, so KITTI latency is ~3.5× NYU |

@@ -1,0 +1,25 @@
+{
+  "config": "dav2_vitb",
+  "run": "dav2_vitb",
+  "dataset": "eth3d",
+  "space": "disparity",
+  "native_align": "ls_disp",
+  "kwargs": {
+    "encoder": "vitb"
+  },
+  "n_images": 454,
+  "n_dataset": 454,
+  "limit": null,
+  "gt_focal": false,
+  "depth_range": [
+    1e-05,
+    Infinity
+  ],
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "torch": "2.5.1+cu124",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "peak_vram_gb": 0.8002071380615234,
+  "params_m": 97.470785,
+  "latency_median_s": 0.4831986999997752,
+  "latency_mean_s": 0.4558149911699368
+}

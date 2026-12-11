@@ -1,0 +1,27 @@
+{
+  "config": "marigold_v1-1_s4_e1",
+  "run": "marigold_v1-1_s4_e1",
+  "dataset": "eth3d",
+  "space": "depth",
+  "native_align": "ls_depth",
+  "kwargs": {
+    "version": "v1-1",
+    "steps": 4,
+    "ensemble": 1
+  },
+  "n_images": 454,
+  "n_dataset": 454,
+  "limit": null,
+  "gt_focal": false,
+  "depth_range": [
+    1e-05,
+    Infinity
+  ],
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "torch": "2.5.1+cu124",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "peak_vram_gb": 3.3200392723083496,
+  "params_m": 1289.963947,
+  "latency_median_s": 0.9329349000036018,
+  "latency_mean_s": 0.8988533891833607
+}
