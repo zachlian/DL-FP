@@ -22,21 +22,11 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.io_utils import read_rgb, write_bgr  # noqa: E402
+from src.configs import CONFIGS as ALL_CONFIGS  # noqa: E402
 from src.models import build_model  # noqa: E402
 from src.paths import RESULTS, THIRD_PARTY, OUTPUTS  # noqa: E402
 
-CONFIGS = {
-    "dav2_vits": ("dav2", dict(encoder="vits")),
-    "dav2_vitb": ("dav2", dict(encoder="vitb")),
-    "dav2_vitl": ("dav2", dict(encoder="vitl")),
-    "dav2_metric_indoor_vitl": ("dav2", dict(encoder="vitl", metric="indoor")),
-    "dav2_metric_outdoor_vitl": ("dav2", dict(encoder="vitl", metric="outdoor")),
-    "depthpro_fp16": ("depthpro", dict(fp16=True)),
-    "marigold_v1-1_s1_e1": ("marigold", dict(version="v1-1", steps=1, ensemble=1)),
-    "marigold_v1-1_s4_e1": ("marigold", dict(version="v1-1", steps=4, ensemble=1)),
-    "marigold_v1-0_s10_e1": ("marigold", dict(version="v1-0", steps=10, ensemble=1)),
-    "marigold_v1-0_s50_e10": ("marigold", dict(version="v1-0", steps=50, ensemble=10)),  # paper setting
-}
+CONFIGS = {k: (name, kw) for k, (name, kw, _) in ALL_CONFIGS.items()}
 RESOLUTIONS = {"nyu_640x480": (640, 480), "kitti_1216x352": (1216, 352)}
 
 

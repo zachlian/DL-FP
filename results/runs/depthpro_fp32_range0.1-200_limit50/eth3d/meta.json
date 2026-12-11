@@ -1,0 +1,25 @@
+{
+  "config": "depthpro_fp32",
+  "run": "depthpro_fp32_range0.1-200_limit50",
+  "dataset": "eth3d",
+  "space": "metric_depth",
+  "native_align": "raw",
+  "kwargs": {
+    "fp16": false
+  },
+  "n_images": 50,
+  "n_dataset": 50,
+  "limit": 50,
+  "gt_focal": false,
+  "depth_range": [
+    0.1,
+    200.0
+  ],
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "torch": "2.5.1+cu124",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "peak_vram_gb": 8.21290111541748,
+  "params_m": 951.99133,
+  "latency_median_s": 8.545075800000632,
+  "latency_mean_s": 8.705405167346596
+}

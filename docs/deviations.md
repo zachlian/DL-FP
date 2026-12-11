@@ -20,4 +20,8 @@ implementations (Topic 3) and to explain changes from the proposal (common requi
 | Marigold | Official repo scripts | `diffusers` `MarigoldDepthPipeline` (maintained by the Marigold authors), same checkpoints | One shared Python environment for all models |
 | Marigold | fp32 | fp16 | 8 GB GPU |
 | Depth Pro | fp32 by default in examples | fp16 | 8 GB GPU |
+| Marigold | Official `infer.py` ensembling | diffusers ensembling (same median-based method), seed 1234, 50 steps, ensemble 10, `processing_res 0` | Same paper setting through the shared pipeline |
+| Marigold | ETH3D at `processing_res 756` | 760 | diffusers requires a multiple of 8; 0.5 % larger |
+| Depth Anything V2 | Evaluation code not released; paper does not state the alignment | LS scale + shift in disparity space (MiDaS / DA V1 protocol), Marigold crops / caps | Closest documented protocol |
+| Depth Pro | Paper reports no NYUv2 / KITTI zero-shot numbers | We report raw metric and LS-aligned numbers; reproduction checked on ETH3D δ1 only | Only overlap with the paper |
 | All | Each paper's own evaluation code | One shared evaluation code (same crops, masks, depth caps, metrics) | TA rule: identical evaluation protocol |

@@ -22,13 +22,9 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
 ## Start here (handoff for the next session)
 
 - Env: `C:/Users/45685/anaconda3/envs/monodepth/python.exe` (Python 3.10, torch 2.5.1+cu124). Data in `data/`, weights in `weights/` + HF cache.
-- ETH3D download may still be running; if `data/eth3d/eth3d.tar.part*` exist, resume with
-  `python scripts/download_parallel.py https://share.phys.ethz.ch/~pf/bingkedata/marigold/evaluation_dataset/eth3d/eth3d.tar data/eth3d/eth3d.tar --conn 4`
-  (same `--conn 4`!), then `python scripts/check_data.py --datasets eth3d`.
-- Next: Phase 2. Write `src/align.py` + `src/metrics.py` (port Marigold `script/depth/eval.py` logic: LS scale+shift,
-  disparity-space option, clip to dataset range, AbsRel / δ1 / RMSE), then `scripts/run_eval.py` saving per-image metrics CSV.
-  Reproduce the papers' NYU/KITTI numbers: DA V2-L (disparity alignment), Marigold v1-0 50 steps × ens 10 at processing_res 0
-  (~12.5 h, run overnight), Depth Pro. Look up the reported numbers in each paper and build the reported-vs-reproduced table.
+- All data downloaded and checked (NYUv2, KITTI, ETH3D).
+- Phase 2 done (`docs/reproduction.md`). Clean-set predictions for NYU/KITTI are in `outputs/preds/` (not in git).
+- Next: Phase 3 benchmark (re-use `scripts/run_eval.py`; preds in `outputs/preds/` allow re-scoring without inference).
 - Log AI usage in `docs/ai_usage.md` and every deviation in `docs/deviations.md` as you go.
 
 ## Progress log
@@ -44,7 +40,19 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
 - [x] 12/10 Phase 1 data (NYUv2, KITTI): `src/datasets.py` reads the Marigold eval tars directly; 654 / 652 samples,
   RGB–GT alignment checked visually (`outputs/check_data/`), stats in `results/data_check.csv`
   - ETH3D: download slow (server ~1 MB/s, ETA ~10 h, `scripts/download_parallel.py`); check it when done
-- [ ] Phase 2 reproduction gate
+- [x] 12/11 Phase 2 reproduction gate — passed, see `docs/reproduction.md`
+  - [x] 12/10 `src/align.py`, `src/metrics.py` (equal to Marigold's code on test arrays), `src/configs.py`, `scripts/run_eval.py`
+    (per-image CSV for all alignment modes, resumable, fp16 preds in `outputs/preds/`), `results/reported.csv`, `scripts/make_repro_table.py`
+  - [x] 12/10 20-image check: DA V2-L NYU AbsRel 0.042 (ls_disp), Depth Pro NYU raw δ1 0.87 — sane
+  - [x] 12/11 Full NYU/KITTI runs (`bash scripts/run_reproduction.sh`, ~12 h; Marigold 32 s/img NYU, 42 s/img KITTI at native res)
+    - Marigold v1-0: NYU 0.055 / 0.964, KITTI 0.099 / 0.915 — paper 0.055 / 0.964, 0.099 / 0.916 (exact)
+    - DA V2-L (ls_disp): NYU 0.043 / 0.979, KITTI 0.080 / 0.944 — paper 0.045 / 0.979, 0.074 / 0.946 (KITTI AbsRel +0.006: explain)
+    - Depth Pro: NYU raw δ1 0.935, aligned 0.979; KITTI raw 0.826, aligned 0.963 (no paper numbers)
+  - [x] 12/11 ETH3D downloaded (49.4 GB) and checked: 454 samples, RGB-GT aligned (`outputs/check_data/eth3d_samples.jpg`)
+  - [x] 12/11 ETH3D runs (~6 h). PC rebooted once on 12/11 06:20 after the NYU/KITTI runs had finished — results intact
+    - Marigold ETH3D 0.061 / 0.961 (paper 0.065 / 0.960); DA V2-L 0.052 / 0.983 (paper 0.131 / 0.865, different ETH3D protocol)
+    - Depth Pro ETH3D raw δ1 0.334 (paper 0.415): not fp16 (fp32 identical on 50 images); per-image δ1 is bimodal (scale/focal) → A2
+  - [x] DA V2-S/B on NYU/KITTI; KITTI gap +0.006..0.009 for all sizes = crop protocol (Garg crop gives 0.069 for V2-L)
 - [ ] Phase 3 benchmark
 - [ ] Phase 4 robustness
 - [ ] Phase 5 extended analysis

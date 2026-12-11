@@ -6,3 +6,5 @@ Log every use of AI tools: tool, purpose, where the output ended up. This feeds 
 |---|---|---|---|
 | 2026-12-10 | Claude Code (Claude Opus 5.5) | Read TA rules, draft the project plan and schedule | `PLAN.md` |
 | 2026-12-10 | Claude Code (Claude Opus 5.5) | Set up environment, repo skeleton, model wrappers and smoke test | `src/`, `scripts/smoke_test.py`, `README.md` |
+| 2026-12-10 | Claude Code (Claude Opus 5.5) | Phase 2: port Marigold alignment + metrics to NumPy (checked equal to the official code on test arrays), evaluation runner, reproduction scripts; look up reported numbers in the three papers | `src/align.py`, `src/metrics.py`, `src/configs.py`, `scripts/run_eval.py`, `scripts/run_reproduction.sh`, `scripts/make_repro_table.py`, `results/reported.csv` |
+| 2026-12-11 | Claude Code (Claude Opus 5.5) | Run the reproduction (NYUv2, KITTI, ETH3D), investigate gaps (crop test, fp16 vs fp32 check), draft the gap explanations | `docs/reproduction.md`, `results/reproduction.*`, `results/runs/` |

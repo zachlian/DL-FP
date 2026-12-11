@@ -1,0 +1,12 @@
+model,config,dataset,align,abs_rel,delta1,source,note
+Depth Anything V2-L,dav2_vitl,kitti,ls_disp,0.074,0.946,DA V2 (arXiv 2406.09414) Table 2,zero-shot relative depth; alignment protocol not stated in the paper (inherited from DA V1 / MiDaS: affine fit in disparity)
+Depth Anything V2-L,dav2_vitl,nyuv2,ls_disp,0.045,0.979,DA V2 (arXiv 2406.09414) Table 2,
+Depth Anything V2-L,dav2_vitl,eth3d,ls_disp,0.131,0.865,DA V2 (arXiv 2406.09414) Table 2,
+Depth Anything V2-S,dav2_vits,kitti,ls_disp,0.078,0.936,DA V2 (arXiv 2406.09414) Table 2,
+Depth Anything V2-S,dav2_vits,nyuv2,ls_disp,0.053,0.973,DA V2 (arXiv 2406.09414) Table 2,
+Depth Anything V2-B,dav2_vitb,kitti,ls_disp,0.078,0.939,DA V2 (arXiv 2406.09414) Table 2,
+Depth Anything V2-B,dav2_vitb,nyuv2,ls_disp,0.049,0.976,DA V2 (arXiv 2406.09414) Table 2,
+Marigold v1-0 (w/ ensemble),marigold_v1-0_s50_e10,nyuv2,ls_depth,0.055,0.964,Marigold (arXiv 2312.02145) Table 1,"50 DDIM steps, ensemble 10, LS scale+shift in depth; paper prints percentages"
+Marigold v1-0 (w/ ensemble),marigold_v1-0_s50_e10,kitti,ls_depth,0.099,0.916,Marigold (arXiv 2312.02145) Table 1,
+Marigold v1-0 (w/ ensemble),marigold_v1-0_s50_e10,eth3d,ls_depth,0.065,0.960,Marigold (arXiv 2312.02145) Table 1,
+Depth Pro,depthpro_fp16_range0.1-200,eth3d,raw,,0.415,Depth Pro (arXiv 2410.02073) Table 1,"metric delta1 without alignment, ETH3D depth cap 0.1-200 m (Table 18); paper reports no NYUv2 / KITTI zero-shot numbers (KITTI appears in its dataset list, Table 15: check if it is training data)"
