@@ -37,6 +37,17 @@ def config_kwargs(key: str, dataset: str | None = None) -> tuple[str, dict]:
     return name, {**kwargs, **overrides.get(dataset, {})}
 
 
+# model output space per wrapper, needed when re-scoring saved predictions without loading the model
+SPACE = {"dav2": "disparity", "marigold": "depth", "depthpro": "metric_depth"}
+
+
+def output_space(key: str) -> str:
+    name, kwargs = config_kwargs(key)
+    if name == "dav2" and kwargs.get("metric"):
+        return "metric_depth"
+    return SPACE[name]
+
+
 def build_from_config(key: str, dataset: str | None = None) -> DepthModel:
     name, kwargs = config_kwargs(key, dataset)
     return build_model(name, **kwargs)

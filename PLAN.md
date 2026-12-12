@@ -27,10 +27,14 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
 - Phase 3 done: `results/benchmark.md` (`python scripts/make_main_table.py`), figure `outputs/figures/speed_accuracy.png`.
 - Phase 4 done: `results/robustness.md` (`python scripts/make_robustness_table.py`), figures
   `outputs/figures/robustness_abs_rel.png`, `robustness_delta1.png`. Findings in the progress log below.
-- Next: Phase 5 (A1 error decomposition, A2 Depth Pro focal / scale, B2 cross-model metric alignment). Inputs from
-  Phase 4 for A2: Depth Pro focal ratio per corruption (robustness.md section 5). Optional check from Phase 4:
-  Marigold on KITTI at a processing resolution that upsamples (e.g. 1216 px) to test the resolution explanation.
-- Schedule: Phases 0–4 finished 12/12, ahead of the plan (Phase 3–4 slot is 12/16–12/19).
+- Phase 5 done (A1, A2, B2): `results/analysis.md` (`python scripts/run_analysis.py` then
+  `python scripts/make_analysis_report.py`), figures `outputs/figures/a1_decomposition.png`, `a2_focal_scale.png`,
+  `b2_metric.png`. Method: `src/analysis.py`; design choices: `docs/deviations.md` section 4. Findings below.
+  Saved corrupted predictions (s3, s5): `outputs/preds/*_savepred/` (~27 GB, not in git; delete after the slides if
+  disk is needed — `scripts/run_phase5.sh` regenerates them in ~7.5 h).
+- Next: Phase 6 (slides + video). Before using in slides: confirm Depth Pro's training-data table (paper Table 13).
+  Optional: Marigold on KITTI at 1216 px (Phase 4 resolution hypothesis), severity 1 in the analysis, B1.
+- Schedule: Phases 0–5 finished 12/12, well ahead of the plan (Phase 5 slot was 12/20–12/22).
 - Log AI usage in `docs/ai_usage.md` and every deviation in `docs/deviations.md` as you go.
 
 ## Progress log
@@ -99,7 +103,51 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
       clean 1.10 → noise s5 1.46, dark s5 1.33, JPEG s5 1.25; on NYU clean 1.00 (median error 0.5 %, suspiciously exact →
       check in A2 whether NYU-like data was in Depth Pro's training set) → JPEG s5 1.16, noise s5 1.13. Fog barely
       moves the focal estimate. → A2
-- [ ] Phase 5 extended analysis
+- [x] 12/12 Phase 5 extended analysis (A1, A2, B2)
+  - [x] 12/12 Design (from proposal slide 7) + code: `src/analysis.py`, `scripts/run_analysis.py`,
+    `scripts/make_analysis_report.py`, `scripts/run_phase5.sh`. Checked: analysis LS level = benchmark per-image
+    numbers (≤ 3e-5, fp16 preds); Depth Pro with true focal = prediction × f_gt / f_pred (≤ 0.1 %)
+  - [x] Fix: official Depth Pro `infer()` crashes with a float `f_px` → wrapper passes a tensor
+  - [x] Sweep `bash scripts/run_phase5.sh` 12/12 11:00 → 18:45, no failures; re-runs equal the Phase 4 runs
+    exactly (60 runs, max per-image |ΔAbsRel| = 0). Analysis (CPU) ~25 min for 20 conditions
+  - Results under corruption (s3 / s5, `results/analysis.md`):
+    - A1, relative models: corruptions add mostly LOCAL STRUCTURE error — DA V2-L 74–100 % of the AbsRel increase;
+      Marigold NYU 58–88 %, but on KITTI only 43–68 %: Marigold also bends the global depth curve there
+      (dark s5: Δ non-linear 0.043 ≈ Δ local 0.045)
+    - A1, Depth Pro: the increase is mostly METRIC SCALE (e.g. NYU noise s5 78 %, KITTI fog s5 88 % of the increase);
+      its LS-aligned structure stays good. Exception: defocus blur hits structure (KITTI blur s5: Δ non-linear
+      +0.055, Δ local +0.033, scale error even drops) → matches Phase 4 (blur = Depth Pro's weak spot)
+    - A1 depth bins: errors grow in all depth ranges, usually most at near range; fog does NOT hurt far depths
+      more after LS alignment (NYU DA V2-L fog s5 near ×1.26, far ×1.16). Caveat: per-image LS absorbs global effects
+    - A2: the focal head is corruption-sensitive: f_pred/f_gt KITTI 1.10 clean → 1.46 noise s5, 1.33 dark s5;
+      NYU 1.00 → 1.13 noise s5, 1.16 JPEG s5; fog (and dark on NYU) barely move it. Per image the scale error
+      follows the focal error (corr 0.43–0.61 for noise / dark s5; scatter `a2_focal_scale.png`)
+    - A2: the true focal removes much of the metric degradation: KITTI dark s3 0.260 → 0.129, JPEG s5 0.285 → 0.156,
+      fog s5 0.249 → 0.134 (δ1 0.588 → 0.841); NYU noise s5 0.275 → 0.173, JPEG s5 0.218 → 0.139
+    - A2: but not always: NYU dark / fog / blur keep a correct focal and still double the metric error (the
+      focal-free depth scale shifts); KITTI blur s5 and noise s5: true focal does not help or hurts (0.198 → 0.226),
+      the focal error cancels an opposite depth-scale shift (also why KITTI blur s5 raw < blur s3 raw)
+    - B2 tracks its anchor in every condition (within ~0.02 AbsRel, with either anchor) and never gets near the
+      oracle: the metric error is a global scale problem that better relative structure cannot fix. Small gains only
+      where Depth Pro's structure suffers (KITTI JPEG s5 0.265 vs 0.285). → For metric depth: known intrinsics +
+      Depth Pro is the cheapest fix; B2 adds nothing over Depth Pro raw (negative result, report it)
+  - Clean sets, full (A1/A2/B2 done for "clean"; `results/analysis.md`):
+    - A1 (AbsRel raw → LS → mono): Depth Pro NYU 0.092 → 0.044 → 0.031, KITTI 0.145 → 0.074 → 0.050;
+      DA V2-L LS → mono NYU 0.043 → 0.032, KITTI 0.080 → 0.067; Marigold 4-step 0.059 → 0.042, 0.119 → 0.085.
+      Depth Pro's raw error is half metric scale; for all models 67–84 % of the LS error is local structure (mono / LS)
+    - A2 NYU: focal almost exact (median f_pred/f_gt 1.000, 90 % within ±1.8 %), true focal changes nothing
+      (0.092 → 0.093), but an oracle global scale gives 0.045 → NYU scale error is NOT from the focal estimate
+    - A2 KITTI: focal 10 % too large; true focal helps (0.145 → 0.116, δ1 0.826 → 0.861) but an oracle scale gives
+      0.062, so focal explains ~35 % of the scale error; per-image corr(focal error, scale error) only 0.27.
+      (First 40 images alone showed the opposite — one sequence; don't quote subsets)
+    - B2 (relative model fitted to Depth Pro, no GT) is slightly worse than Depth Pro raw: DA V2-L NYU 0.095 vs
+      0.092, KITTI 0.155 vs 0.145 (with true focal 0.135 vs 0.116). The anchor's scale error carries over, better
+      structure does not compensate. Corrupted conditions may differ (Depth Pro's blur weakness)
+    - ETH3D (all 454): scale error is per scene (LS scale 0.86 indoor kicker … 4.1 facade, outdoor scenes worst),
+      within-scene correlation with log f_pred only −0.06 → ETH3D failure is a depth-scale failure, not focal
+    - Depth Pro training data (paper Table 13, read via a summary, CONFIRM in the PDF before using in slides):
+      NYUv2 / KITTI / ETH3D test only; indoor RGB-D ScanNet, ARKitScenes, DIML are in training → explains the
+      near-exact NYU focal without NYU itself being seen
 - [ ] Phase 6 slides + video + submission
 
 ## Coverage checklist (what the TA grades)

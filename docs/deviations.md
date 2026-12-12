@@ -42,3 +42,17 @@ We reuse the RoboDepth corruption code path (`imagecorruptions` + RoboDepth's ow
 | Severities 1–5 (NYU-C: 4 levels) | 1, 3, 5 | GPU budget (~11 h for 3 models × 15 conditions × 1306 images) |
 | NYU-C excludes fog | Fog on both NYUv2 and KITTI | Same five corruptions on both datasets |
 | Median scaling (self-supervised models), mCE vs MonoDepth2 / AdaBins | Our protocol alignment (LS scale + shift); mCE relative to DA V2-L; mRR as defined by RoboDepth | Same alignment as the clean benchmark; RoboDepth's baselines were not run on our protocol. Numbers are not directly comparable with RoboDepth's tables |
+
+## 4. Extended analysis (Phase 5) vs the proposal
+
+| Proposal | Now | Reason |
+|---|---|---|
+| A1: raw vs aligned AbsRel = scale error, aligned residual = structure error | Same, plus one more level: the best monotone remap of the prediction (isotonic regression). LS − mono = global non-linear distortion, mono = local structure. Also split by GT depth range (near / mid / far) | Separates "wrong depth curve" (fixable by any global mapping) from "wrong shapes / order"; applies to the relative models too, which have no raw level |
+| A2: feed the true focal length to Depth Pro | Depth Pro's depth is exactly linear in the focal length (`infer()`: inverse depth × W / f_px), so the true focal length = prediction × f_gt / f_pred. Checked equal to running the model with the true focal length (clean NYUv2 / KITTI runs `depthpro_fp16_gtfocal`) and applied offline to the corrupted predictions | No extra inference per corrupted condition |
+| A2 on ETH3D | Not possible: the ETH3D evaluation set we use (Marigold's) has no intrinsics. Replaced by a per-scene check of whether the LS scale follows 1 / f_pred (one camera per scene) | Missing data |
+| B2: align DA V2 to Depth Pro instead of GT | Same LS fit as the protocol, against Depth Pro's prediction, on the Eigen-crop pixels where Depth Pro is inside the dataset depth range; also for Marigold, and with Depth Pro rescaled by the true focal length | The crop is the same for every image (no GT). Fitting on the whole image was worse on NYUv2 because of the white border outside the crop (DA V2-L AbsRel 0.109 vs 0.094 on the first 40 images); this choice was made after that 40-image check |
+| Analysis on all severities | Severities 5 and 3 (corrupted runs repeated with every prediction saved, ~0.9 GB per model and condition); severity 1 optional | GPU time; s1 changes little (Phase 4) |
+| B1 restoration preprocessing (optional) | Not done (so far) | Optional in the proposal |
+
+Code fix: the official Depth Pro `infer()` fails when `f_px` is a Python float (it calls `f_px.squeeze()`);
+our wrapper passes a tensor (`src/models/depthpro.py`). No effect on runs without the true focal length.

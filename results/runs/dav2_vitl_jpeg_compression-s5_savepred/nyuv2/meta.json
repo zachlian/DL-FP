@@ -1,0 +1,27 @@
+{
+  "config": "dav2_vitl",
+  "run": "dav2_vitl_jpeg_compression-s5_savepred",
+  "dataset": "nyuv2",
+  "space": "disparity",
+  "native_align": "ls_disp",
+  "kwargs": {
+    "encoder": "vitl"
+  },
+  "n_images": 654,
+  "n_dataset": 654,
+  "limit": null,
+  "gt_focal": false,
+  "depth_range": [
+    0.001,
+    10.0
+  ],
+  "corruption": "jpeg_compression",
+  "severity": 5,
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "torch": "2.5.1+cu124",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "peak_vram_gb": 1.7499985694885254,
+  "params_m": 335.315649,
+  "latency_median_s": 0.2830955999961588,
+  "latency_mean_s": 0.28302535712107474
+}

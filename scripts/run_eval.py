@@ -36,7 +36,7 @@ from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.align import NATIVE_MODE, align, modes_for  # noqa: E402
-from src.configs import CONFIGS, build_from_config, config_kwargs  # noqa: E402
+from src.configs import CONFIGS, build_from_config, config_kwargs, output_space  # noqa: E402
 from src.corruptions import CORRUPTIONS, corrupt  # noqa: E402
 from src.datasets import DATASETS, build_dataset  # noqa: E402
 from src.metrics import METRICS, compute_metrics  # noqa: E402
@@ -44,17 +44,8 @@ from src.paths import OUTPUTS, RESULTS  # noqa: E402
 
 # Marigold aligns ETH3D at <= 1024 px (memory); metrics are still computed at full resolution
 ALIGN_MAX_RES = {"eth3d": 1024}
-# model output space per wrapper, needed when re-scoring saved predictions without loading the model
-SPACE = {"dav2": "disparity", "marigold": "depth", "depthpro": "metric_depth"}
 # corrupted runs keep the prediction of every N-th image only (qualitative figures)
 CORRUPT_SAVE_EVERY = 100
-
-
-def output_space(config: str) -> str:
-    name, kwargs = config_kwargs(config)
-    if name == "dav2" and kwargs.get("metric"):
-        return "metric_depth"
-    return SPACE[name]
 
 
 def summarize(df: pd.DataFrame) -> pd.DataFrame:
@@ -100,6 +91,11 @@ def main():
         pred_dir.mkdir(parents=True, exist_ok=True)
 
     ds = build_dataset(args.dataset, limit=args.limit)
+    if args.gt_focal and ds[0].focal_px is None:
+        # exit 0 so that sweeps (scripts/run_phase5.sh) go on with the next run
+        print(f"{args.dataset} has no ground-truth focal length: --gt-focal run skipped")
+        ds.close()
+        return
     if args.depth_range:
         ds.min_depth, ds.max_depth = args.depth_range
     space = output_space(args.config)

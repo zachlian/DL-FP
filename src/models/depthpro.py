@@ -37,6 +37,8 @@ class DepthProModel(DepthModel):
     @torch.no_grad()
     def predict(self, rgb: np.ndarray, focal_px: Optional[float] = None) -> DepthPrediction:
         x = self.transform(rgb).to(self.device)
+        if focal_px is not None:  # infer() calls f_px.squeeze(), so a Python float fails
+            focal_px = torch.tensor(float(focal_px), device=self.device)
         out = self.model.infer(x, f_px=focal_px)
         depth = out["depth"].float().cpu().numpy().astype(np.float32)
         return DepthPrediction(pred=depth, space=self.space,

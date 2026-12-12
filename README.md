@@ -29,12 +29,37 @@ Pretrained weights are downloaded automatically from Hugging Face on first use i
 
 ## Run
 
+All long runs are resumable: run the same command again after an interruption.
+Times are for one RTX 3060 Ti (8 GB).
+
 ```bash
 # Phase 0: check every model runs; writes results/smoke_test.csv
 python scripts/smoke_test.py
-```
 
-More commands are added as the phases are completed (see `PLAN.md`).
+# Phase 1: data check (RGB-GT overlays in outputs/check_data/, stats in results/data_check.csv)
+python scripts/check_data.py
+
+# Phase 2: reproduction gate (~18 h, Marigold paper setting dominates) -> docs/reproduction.md
+bash scripts/run_reproduction.sh
+python scripts/make_repro_table.py
+
+# Phase 3: benchmark, accuracy + efficiency (~5 h) -> results/benchmark.md, outputs/figures/speed_accuracy.png
+bash scripts/run_benchmark.sh
+python scripts/make_main_table.py
+
+# Phase 4: robustness, 5 corruptions x severities 1/3/5 (~11 h) -> results/robustness.md
+python scripts/check_corruptions.py          # visual check of the corruptions
+bash scripts/run_robustness.sh
+python scripts/make_robustness_table.py
+
+# Phase 5: extended analysis A1 / A2 / B2 (~8 h GPU + ~1 h CPU) -> results/analysis.md
+bash scripts/run_phase5.sh                   # Depth Pro with true focal; corrupted runs with saved predictions
+python scripts/run_analysis.py               # per-image decomposition from saved predictions (CPU)
+python scripts/make_analysis_report.py
+
+# one run by hand, e.g.
+python scripts/run_eval.py --config dav2_vitl --dataset nyuv2 [--corruption fog --severity 3] [--gt-focal]
+```
 
 ## Repository layout
 

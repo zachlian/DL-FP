@@ -99,9 +99,14 @@ class NYUv2(TarDataset):
         rgb = self._read_rgb(rgb_path)
         depth = self._read_image(depth_path).astype(np.float32) / 1000.0  # uint16 mm -> m
         mask = self._range_mask(depth)
-        eigen = np.zeros_like(mask)
-        eigen[45:471, 41:601] = True
-        return Sample(rgb_path, rgb, depth, mask & eigen, NYU_FOCAL_PX)
+        return Sample(rgb_path, rgb, depth, mask & self.eval_region(depth.shape), NYU_FOCAL_PX)
+
+    @staticmethod
+    def eval_region(shape) -> np.ndarray:
+        """Eigen crop: the scored image region, the same for every image (no GT involved)."""
+        region = np.zeros(shape, dtype=bool)
+        region[45:471, 41:601] = True
+        return region
 
 
 class KITTIEigen(TarDataset):
@@ -128,11 +133,16 @@ class KITTIEigen(TarDataset):
         rgb = self.benchmark_crop(self._read_rgb(rgb_path))
         depth = self.benchmark_crop(self._read_image(depth_path)).astype(np.float32) / 256.0
         mask = self._range_mask(depth)
-        h, w = depth.shape
-        eigen = np.zeros_like(mask)
-        eigen[int(0.3324324 * h):int(0.91351351 * h), int(0.0359477 * w):int(0.96405229 * w)] = True
         # the crop keeps the principal axis scale, so the focal length is unchanged
-        return Sample(rgb_path, rgb, depth, mask & eigen, float(focal))
+        return Sample(rgb_path, rgb, depth, mask & self.eval_region(depth.shape), float(focal))
+
+    @staticmethod
+    def eval_region(shape) -> np.ndarray:
+        """Eigen crop (relative coordinates): the scored image region, the same for every image."""
+        h, w = shape
+        region = np.zeros(shape, dtype=bool)
+        region[int(0.3324324 * h):int(0.91351351 * h), int(0.0359477 * w):int(0.96405229 * w)] = True
+        return region
 
 
 class ETH3D(TarDataset):
