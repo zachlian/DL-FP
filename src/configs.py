@@ -24,6 +24,10 @@ CONFIGS: dict[str, tuple[str, dict, dict]] = {
     # diffusers defaults of each checkpoint (model_index.json): v1-1 4 steps, v1-0 10 steps, 768 px
     "marigold_v1-1_s4_e1": ("marigold", dict(version="v1-1", steps=4, ensemble=1), {}),
     "marigold_v1-0_s10_e1": ("marigold", dict(version="v1-0", steps=10, ensemble=1), {}),
+    # resolution check (Phase 5 optional): the 4-step config at the input resolution instead of 768 px,
+    # i.e. KITTI processed at 1216 px (no downsampling) -- tests the Phase 4 resolution hypothesis
+    "marigold_v1-1_s4_e1_native": ("marigold", dict(version="v1-1", steps=4, ensemble=1,
+                                                    processing_resolution=0), {}),
     "marigold_v1-0_s50_e10": ("marigold", MARIGOLD_PAPER,
                               {"eth3d": dict(processing_resolution=760)}),
     # paper Table 1 "w/o ensemble" row: same setting, one run

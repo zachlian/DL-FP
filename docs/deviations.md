@@ -52,7 +52,9 @@ We reuse the RoboDepth corruption code path (`imagecorruptions` + RoboDepth's ow
 | A2 on ETH3D | Not possible: the ETH3D evaluation set we use (Marigold's) has no intrinsics. Replaced by a per-scene check of whether the LS scale follows 1 / f_pred (one camera per scene) | Missing data |
 | B2: align DA V2 to Depth Pro instead of GT | Same LS fit as the protocol, against Depth Pro's prediction, on the Eigen-crop pixels where Depth Pro is inside the dataset depth range; also for Marigold, and with Depth Pro rescaled by the true focal length | The crop is the same for every image (no GT). Fitting on the whole image was worse on NYUv2 because of the white border outside the crop (DA V2-L AbsRel 0.109 vs 0.094 on the first 40 images); this choice was made after that 40-image check |
 | Analysis on all severities | Severities 5 and 3 (corrupted runs repeated with every prediction saved, ~0.9 GB per model and condition); severity 1 optional | GPU time; s1 changes little (Phase 4) |
-| B1 restoration preprocessing (optional) | Not done (so far) | Optional in the proposal |
+| B1 restoration preprocessing (optional) | Not done | Optional in the proposal; time went to A1–A2 depth and the resolution check |
+| — (not in the proposal) | Resolution check: Marigold v1-1 4-step at the input resolution on KITTI (1216 px instead of 768 px), clean + 15 corruption conditions (`results/resolution_check.md`) | Tests the Phase 4 explanation of Marigold's smaller corruption losses on KITTI |
+| Qualitative figures: depth maps side by side, error heat maps | `outputs/figures/qual_*.png`; images picked automatically (median / 90th percentile of the mean AbsRel, each model's worst image) | Fixed rule, no hand-picking |
 
 Code fix: the official Depth Pro `infer()` fails when `f_px` is a Python float (it calls `f_px.squeeze()`);
 our wrapper passes a tensor (`src/models/depthpro.py`). No effect on runs without the true focal length.

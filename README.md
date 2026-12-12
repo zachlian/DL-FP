@@ -56,6 +56,9 @@ python scripts/make_robustness_table.py
 bash scripts/run_phase5.sh                   # Depth Pro with true focal; corrupted runs with saved predictions
 python scripts/run_analysis.py               # per-image decomposition from saved predictions (CPU)
 python scripts/make_analysis_report.py
+bash scripts/run_resolution_check.sh         # Marigold on KITTI at 1216 px (~2 h) -> results/resolution_check.md
+python scripts/make_resolution_check.py
+python scripts/make_qualitative.py           # depth / error / corruption / failure figures (ETH3D part: GPU ~1 min)
 
 # one run by hand, e.g.
 python scripts/run_eval.py --config dav2_vitl --dataset nyuv2 [--corruption fog --severity 3] [--gt-focal]

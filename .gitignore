@@ -2,7 +2,10 @@
 data/
 weights/
 checkpoints/
-outputs/
+# outputs/: predictions, logs and caches stay local; figures and data-check images are tracked (slides)
+outputs/*
+!outputs/figures/
+!outputs/check_data/
 *.npy
 *.npz
 *.pt

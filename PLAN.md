@@ -32,8 +32,12 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
   `b2_metric.png`. Method: `src/analysis.py`; design choices: `docs/deviations.md` section 4. Findings below.
   Saved corrupted predictions (s3, s5): `outputs/preds/*_savepred/` (~27 GB, not in git; delete after the slides if
   disk is needed — `scripts/run_phase5.sh` regenerates them in ~7.5 h).
-- Next: Phase 6 (slides + video). Before using in slides: confirm Depth Pro's training-data table (paper Table 13).
-  Optional: Marigold on KITTI at 1216 px (Phase 4 resolution hypothesis), severity 1 in the analysis, B1.
+- Qualitative figures: `python scripts/make_qualitative.py` → `outputs/figures/qual_*.png` (depth maps + error maps,
+  corruption examples, worst cases, ETH3D scale failure). Resolution check: `bash scripts/run_resolution_check.sh`,
+  `python scripts/make_resolution_check.py` → `results/resolution_check.md`.
+- **Phase 6 (slides, video, submission) is handed over to the teammate: start with `docs/HANDOFF.md`** (file map,
+  slide outline, key results, pitfalls, originality table draft, to-do list). Figures and data-check images are in git
+  (`outputs/figures/`, `outputs/check_data/`); nothing needs a GPU or the datasets.
 - Schedule: Phases 0–5 finished 12/12, well ahead of the plan (Phase 5 slot was 12/20–12/22).
 - Log AI usage in `docs/ai_usage.md` and every deviation in `docs/deviations.md` as you go.
 
@@ -97,7 +101,7 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
       (640 → 768). Its noise / JPEG / blur loss is much smaller on KITTI (+22 / +11 / +25 % mean) than on NYU
       (+58 / +57 / +55 %). DA V2 and Depth Pro upsample both datasets and lose about the same on both
       (e.g. Depth Pro noise +46 / +43 %, JPEG +32 / +32 %). Explanation (hypothesis): downsampling averages out
-      high-frequency corruptions. Not yet tested causally (optional check in "Start here")
+      high-frequency corruptions. Tested in Phase 5 (resolution check): confirmed
     - Depth Pro metric scale is hurt more than relative depth: KITTI raw AbsRel 0.145 → 0.250–0.285 at s5 for noise /
       dark / JPEG / fog, aligned only 0.074 → 0.087–0.134. Cause: the focal estimate. Median f_pred / f_gt on KITTI
       clean 1.10 → noise s5 1.46, dark s5 1.33, JPEG s5 1.25; on NYU clean 1.00 (median error 0.5 %, suspiciously exact →
@@ -145,10 +149,16 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
       structure does not compensate. Corrupted conditions may differ (Depth Pro's blur weakness)
     - ETH3D (all 454): scale error is per scene (LS scale 0.86 indoor kicker … 4.1 facade, outdoor scenes worst),
       within-scene correlation with log f_pred only −0.06 → ETH3D failure is a depth-scale failure, not focal
-    - Depth Pro training data (paper Table 13, read via a summary, CONFIRM in the PDF before using in slides):
-      NYUv2 / KITTI / ETH3D test only; indoor RGB-D ScanNet, ARKitScenes, DIML are in training → explains the
-      near-exact NYU focal without NYU itself being seen
-- [ ] Phase 6 slides + video + submission
+    - Depth Pro training data, confirmed verbatim in the paper (arXiv v2 HTML, Table 15 "usage"): NYUv2, KITTI,
+      ETH3D = Testing; ScanNet, ARKitScenes, DIML (indoor) = Train → explains the near-exact NYU focal without NYU
+      itself being seen. The paper does not name the FOV-head training sets. Paper Table 1: ETH3D δ1 41.5
+  - [x] 12/12 Resolution check (`results/resolution_check.md`): Marigold 4-step on KITTI at the input resolution
+    (1216 px) instead of 768 px. Mean AbsRel increase noise +22 → +48 %, JPEG +11 → +30 %, blur +25 → +42 %
+    (NYU at 768 px: +58 / +57 / +55 %); fog control +20 → +16 %; low light +38 → +48 % (RoboDepth low light adds
+    noise). → Phase 4 hypothesis confirmed: downsampling averages out high-frequency corruption. Clean KITTI is
+    better at native resolution (0.101 vs 0.119), so native = more accurate but less robust
+  - [x] 12/12 Qualitative figures `outputs/figures/qual_*.png` (`scripts/make_qualitative.py`)
+- [ ] Phase 6 slides + video + submission (handed to the teammate, `docs/HANDOFF.md`)
 
 ## Coverage checklist (what the TA grades)
 
