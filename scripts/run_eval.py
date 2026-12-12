@@ -3,6 +3,7 @@
     python scripts/run_eval.py --config dav2_vitl --dataset nyuv2
     python scripts/run_eval.py --config marigold_v1-0_s50_e10 --dataset kitti     # resumable
     python scripts/run_eval.py --config dav2_vitl --dataset nyuv2 --from-pred     # re-score saved preds
+    python scripts/run_eval.py --config dav2_vitl --dataset nyuv2 --corruption fog --severity 3   # Phase 4
 
 Outputs
   results/runs/<run>/<dataset>/per_image.csv   one row per (image, alignment mode); appended as
@@ -11,9 +12,12 @@ Outputs
   results/runs/<run>/<dataset>/meta.json       settings, hardware, latency, peak VRAM
   outputs/preds/<run>/<dataset>/NNNN.npy       raw prediction (float16), for re-scoring / figures
 
-<run> is the config key, plus "_gtfocal" when the true focal length is given to the model.
-Latency is measured per image with CUDA sync; the first image is a warm-up and is excluded
-from the latency statistics (its metrics are kept).
+<run> is the config key, plus "_gtfocal" when the true focal length is given to the model, plus
+"_<corruption>-s<severity>" for a corrupted test set (src/corruptions.py; the clean run is severity 0).
+Corrupted images are generated on the fly with a per-image seed, so all models see the same pixels;
+predictions of corrupted runs are saved only for every 100th image (figures).
+Latency is measured per image with CUDA sync (model only, not the corruption); the first image is a
+warm-up and is excluded from the latency statistics (its metrics are kept).
 """
 from __future__ import annotations
 
@@ -33,6 +37,7 @@ from tqdm import tqdm
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.align import NATIVE_MODE, align, modes_for  # noqa: E402
 from src.configs import CONFIGS, build_from_config, config_kwargs  # noqa: E402
+from src.corruptions import CORRUPTIONS, corrupt  # noqa: E402
 from src.datasets import DATASETS, build_dataset  # noqa: E402
 from src.metrics import METRICS, compute_metrics  # noqa: E402
 from src.paths import OUTPUTS, RESULTS  # noqa: E402
@@ -41,6 +46,8 @@ from src.paths import OUTPUTS, RESULTS  # noqa: E402
 ALIGN_MAX_RES = {"eth3d": 1024}
 # model output space per wrapper, needed when re-scoring saved predictions without loading the model
 SPACE = {"dav2": "disparity", "marigold": "depth", "depthpro": "metric_depth"}
+# corrupted runs keep the prediction of every N-th image only (qualitative figures)
+CORRUPT_SAVE_EVERY = 100
 
 
 def output_space(config: str) -> str:
@@ -68,17 +75,27 @@ def main():
     ap.add_argument("--depth-range", nargs=2, type=float, default=None, metavar=("MIN", "MAX"),
                     help="override the dataset depth range (GT mask and prediction clip), e.g. Depth Pro's "
                          "ETH3D protocol 0.1 200; adds _rangeMIN-MAX to the run name")
+    ap.add_argument("--corruption", choices=CORRUPTIONS, default=None,
+                    help="corrupt every input image (Phase 4 robustness); needs --severity")
+    ap.add_argument("--severity", type=int, choices=range(1, 6), default=None, help="corruption severity 1..5")
     ap.add_argument("--tag", default="", help="suffix for the run name, e.g. _limit20")
     args = ap.parse_args()
+    if (args.corruption is None) != (args.severity is None):
+        ap.error("--corruption and --severity go together")
 
     run = args.config + ("_gtfocal" if args.gt_focal else "")
     if args.depth_range:
         run += f"_range{args.depth_range[0]:g}-{args.depth_range[1]:g}"
+    if args.corruption:
+        run += f"_{args.corruption}-s{args.severity}"
     run += args.tag
     out_dir = RESULTS / "runs" / run / args.dataset
     pred_dir = OUTPUTS / "preds" / run / args.dataset
     out_dir.mkdir(parents=True, exist_ok=True)
     save_pred = args.save_pred == "yes" or (args.save_pred == "auto" and args.dataset != "eth3d")
+    save_every = CORRUPT_SAVE_EVERY if args.corruption and args.save_pred == "auto" else 1
+    if args.from_pred and save_every > 1:
+        ap.error(f"corrupted runs store only every {save_every}th prediction; re-run with --save-pred yes")
     if save_pred:
         pred_dir.mkdir(parents=True, exist_ok=True)
 
@@ -112,15 +129,16 @@ def main():
         if args.from_pred:
             pred = np.load(pred_dir / f"{i:04d}.npy").astype(np.float32)
         else:
+            rgb = corrupt(s.rgb, args.corruption, args.severity, s.id) if args.corruption else s.rgb
             torch.cuda.synchronize()
             t0 = time.perf_counter()
-            out = model.predict(s.rgb, focal_px=s.focal_px if args.gt_focal else None)
+            out = model.predict(rgb, focal_px=s.focal_px if args.gt_focal else None)
             torch.cuda.synchronize()
             latency = time.perf_counter() - t0
             pred = out.pred
             if out.focal_px is not None:
                 focal_pred = out.focal_px
-            if save_pred:
+            if save_pred and i % save_every == 0:
                 np.save(pred_dir / f"{i:04d}.npy", pred.astype(np.float16))
         if pred.shape != s.depth.shape:
             pred = cv2.resize(pred, (s.depth.shape[1], s.depth.shape[0]), interpolation=cv2.INTER_LINEAR)
@@ -150,7 +168,8 @@ def main():
     meta.update(config=args.config, run=run, dataset=args.dataset, space=space,
                 native_align=NATIVE_MODE[space], kwargs=config_kwargs(args.config, args.dataset)[1],
                 n_images=int(df["idx"].nunique()), n_dataset=len(ds), limit=args.limit,
-                gt_focal=args.gt_focal, depth_range=[ds.min_depth, ds.max_depth])
+                gt_focal=args.gt_focal, depth_range=[ds.min_depth, ds.max_depth],
+                corruption=args.corruption, severity=args.severity or 0)
     lat = df.drop_duplicates("idx")["latency_s"].dropna()
     if model is not None:
         meta.update(gpu=torch.cuda.get_device_name(0), torch=torch.__version__, platform=platform.platform(),

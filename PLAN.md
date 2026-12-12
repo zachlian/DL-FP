@@ -25,13 +25,12 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
 - All data downloaded and checked (NYUv2, KITTI, ETH3D).
 - Phase 2 done (`docs/reproduction.md`). Clean-set predictions for NYU/KITTI are in `outputs/preds/` (not in git).
 - Phase 3 done: `results/benchmark.md` (`python scripts/make_main_table.py`), figure `outputs/figures/speed_accuracy.png`.
-- Next: Phase 4 robustness. Planned scope (proposal): RoboDepth-style corruptions, 5 types × 3 severities (+ clean =
-  16 conditions) on NYU 654 + KITTI 652, models DA V2-L, Depth Pro fp16, Marigold v1-1 4 steps (configs already in
-  `src/configs.py`). Estimated GPU time ~11 h (Phase 0 numbers) → one overnight background run.
-  To do: corruption module (seeded, deterministic), a `--corruption TYPE --severity N` option in `scripts/run_eval.py`
-  (run name suffix, clean runs from Phases 2–3 re-used as severity 0), a runner script, then corruption curves
-  (AbsRel / δ1 vs severity, per model) and a relative-drop table. Check a few corrupted images visually first.
-- Schedule: Phases 0–3 finished 12/11, ahead of the plan (Phase 3–4 slot is 12/16–12/19).
+- Phase 4 done: `results/robustness.md` (`python scripts/make_robustness_table.py`), figures
+  `outputs/figures/robustness_abs_rel.png`, `robustness_delta1.png`. Findings in the progress log below.
+- Next: Phase 5 (A1 error decomposition, A2 Depth Pro focal / scale, B2 cross-model metric alignment). Inputs from
+  Phase 4 for A2: Depth Pro focal ratio per corruption (robustness.md section 5). Optional check from Phase 4:
+  Marigold on KITTI at a processing resolution that upsamples (e.g. 1216 px) to test the resolution explanation.
+- Schedule: Phases 0–4 finished 12/12, ahead of the plan (Phase 3–4 slot is 12/16–12/19).
 - Log AI usage in `docs/ai_usage.md` and every deviation in `docs/deviations.md` as you go.
 
 ## Progress log
@@ -71,7 +70,35 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
     Marigold in disparity LS 0.18–0.27) — say this in the slides
   - Raw metric: Depth Pro best on NYU (δ1 0.935); DA V2 metric outdoor best on KITTI (0.849); all metric models
     fail on ETH3D without alignment (δ1 ≤ 0.36) → A2
-- [ ] Phase 4 robustness
+- [x] 12/12 Phase 4 robustness (`bash scripts/run_robustness.sh`, 90 runs, 12/11 20:20 → 12/12 07:27, no failures)
+  - [x] 12/11 `src/corruptions.py`: RoboDepth definitions (imagecorruptions + RoboDepth's own low-light "dark"),
+    defocus blur, Gaussian noise, dark, JPEG, fog × severities 1/3/5; corrupted at model input resolution, seeded per
+    image (deterministic, checked). Corruption costs ≤ 0.14 s/img on CPU. Visual check: `outputs/check_data/corruptions_*.jpg`
+    (`python scripts/check_corruptions.py`)
+  - [x] 12/11 `scripts/run_eval.py --corruption TYPE --severity N` (run `<config>_<type>-s<N>`, preds kept for every
+    100th image only), `scripts/run_robustness.sh`, `scripts/make_robustness_table.py` (overview with RoboDepth mRR /
+    mCE, per-corruption AbsRel / δ1 / RR tables, Depth Pro raw vs aligned, curves). Tested on 3 images per model
+  - [x] RoboDepth metrics (paper Sec. 3.3 + code): DEE = (AbsRel − δ1 + 1)/2, RR = (1 − mean DEE)/(1 − clean DEE),
+    mCE vs a baseline model (we use DA V2-L). Protocol differences → `docs/deviations.md` section 3
+  - [x] 12/12 Results (protocol alignment; `results/robustness.md`):
+    - Overall DA V2-L is the most robust: mRR NYU 0.989 / KITTI 0.972, mean corrupted AbsRel 0.053 / 0.097.
+      Depth Pro next (mRR 0.976 / 0.956, mCE 1.37 / 1.13 vs DA V2-L), Marigold v1-1 4 steps last (0.957 / 0.946, mCE 2.14 / 1.90)
+    - Rankings change under corruption: clean KITTI Depth Pro beats DA V2-L (0.074 vs 0.080), but with defocus blur
+      or JPEG DA V2-L wins; with Gaussian noise Depth Pro stays ahead (s5 0.134 vs 0.152)
+    - Each model has its own weak spot: DA V2-L Gaussian noise (s5 NYU +117 %, KITTI +91 % AbsRel); Depth Pro defocus
+      blur (s5 +155 % / +119 %, δ1 −9.8 / −18.8 pts); Marigold low light (s5 +137 % / +74 %, δ1 −14 / −20 pts)
+    - Degradation is broad, not a few failures: median per-image AbsRel ratio at s5 is close to the mean ratio. Heavy
+      tail only for Depth Pro on NYU defocus / fog s5 (mean 0.112 vs median 0.074)
+    - Resolution matters: Marigold processes at 768 px, i.e. downsamples KITTI (1216 → 768) but upsamples NYU
+      (640 → 768). Its noise / JPEG / blur loss is much smaller on KITTI (+22 / +11 / +25 % mean) than on NYU
+      (+58 / +57 / +55 %). DA V2 and Depth Pro upsample both datasets and lose about the same on both
+      (e.g. Depth Pro noise +46 / +43 %, JPEG +32 / +32 %). Explanation (hypothesis): downsampling averages out
+      high-frequency corruptions. Not yet tested causally (optional check in "Start here")
+    - Depth Pro metric scale is hurt more than relative depth: KITTI raw AbsRel 0.145 → 0.250–0.285 at s5 for noise /
+      dark / JPEG / fog, aligned only 0.074 → 0.087–0.134. Cause: the focal estimate. Median f_pred / f_gt on KITTI
+      clean 1.10 → noise s5 1.46, dark s5 1.33, JPEG s5 1.25; on NYU clean 1.00 (median error 0.5 %, suspiciously exact →
+      check in A2 whether NYU-like data was in Depth Pro's training set) → JPEG s5 1.16, noise s5 1.13. Fog barely
+      moves the focal estimate. → A2
 - [ ] Phase 5 extended analysis
 - [ ] Phase 6 slides + video + submission
 

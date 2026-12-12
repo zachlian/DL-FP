@@ -1,0 +1,27 @@
+{
+  "config": "depthpro_fp16",
+  "run": "depthpro_fp16_gaussian_noise-s5",
+  "dataset": "kitti",
+  "space": "metric_depth",
+  "native_align": "raw",
+  "kwargs": {
+    "fp16": true
+  },
+  "n_images": 652,
+  "n_dataset": 652,
+  "limit": null,
+  "gt_focal": false,
+  "depth_range": [
+    1e-05,
+    80.0
+  ],
+  "corruption": "gaussian_noise",
+  "severity": 5,
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "torch": "2.5.1+cu124",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "peak_vram_gb": 3.703136444091797,
+  "params_m": 951.99133,
+  "latency_median_s": 0.6718304000023636,
+  "latency_mean_s": 0.671793933640713
+}
