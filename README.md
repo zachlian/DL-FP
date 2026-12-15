@@ -60,6 +60,10 @@ bash scripts/run_resolution_check.sh         # Marigold on KITTI at 1216 px (~2 
 python scripts/make_resolution_check.py
 python scripts/make_qualitative.py           # depth / error / corruption / failure figures (ETH3D part: GPU ~1 min)
 
+# Robustness remedies: 0.5x input, DepthAnything-AC-S vs DA V2-S (~8 h) -> results/downscale_remedy.md, results/ac_vs_dav2s.md
+bash scripts/run_remedies.sh
+python scripts/make_remedies_report.py
+
 # one run by hand, e.g.
 python scripts/run_eval.py --config dav2_vitl --dataset nyuv2 [--corruption fog --severity 3] [--gt-focal]
 ```

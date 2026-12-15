@@ -56,14 +56,28 @@ def _download(repo: str, filename: str) -> str:
     return hf_hub_download(repo, filename, local_dir=WEIGHTS / "depth_anything_v2")
 
 
+# DepthAnything-AC (arXiv 2507.01634): DA V2-S fine-tuned for robustness, same architecture and
+# disparity output, so the official DA V2 code runs it. Only ViT-S was released.
+HF_AC = ("ghost233lism/DepthAnything-AC", "checkpoints/depth_anything_AC_vits.pth")
+AC_TRAINING_ONLY = {"geo_prior_gen.weight"}  # extra tensor of the training loss, not used for inference
+
+
 class DepthAnythingV2Model(DepthModel):
     def __init__(self, encoder: str = "vitl", metric: Optional[str] = None,
-                 input_size: int = 518, device: str = "cuda"):
-        """metric: None for the relative model, or "indoor" / "outdoor"."""
+                 input_size: int = 518, ac: bool = False, device: str = "cuda"):
+        """metric: None for the relative model, or "indoor" / "outdoor". ac: DepthAnything-AC weights."""
         super().__init__(device)
         self.input_size = input_size
         self.metric = metric
-        if metric is None:
+        if ac:
+            if encoder != "vits" or metric is not None:
+                raise ValueError("DepthAnything-AC is released for the relative ViT-S model only")
+            from huggingface_hub import hf_hub_download
+            self.model = _import_dpt(REPO)(**MODEL_CONFIGS[encoder])
+            ckpt = hf_hub_download(*HF_AC, local_dir=WEIGHTS / "depth_anything_ac")
+            self.space = "disparity"
+            self.name = f"dav2_ac_{encoder}"
+        elif metric is None:
             cls = _import_dpt(REPO)
             self.model = cls(**MODEL_CONFIGS[encoder])
             ckpt = _download(*HF_RELATIVE[encoder])
@@ -76,7 +90,10 @@ class DepthAnythingV2Model(DepthModel):
             ckpt = _download(repo, fname)
             self.space = "metric_depth"
             self.name = f"dav2_metric_{metric}_{encoder}"
-        self.model.load_state_dict(torch.load(ckpt, map_location="cpu"))
+        state = torch.load(ckpt, map_location="cpu", weights_only=True)
+        if ac:
+            state = {k: v for k, v in state.items() if k not in AC_TRAINING_ONLY}
+        self.model.load_state_dict(state)  # strict: every tensor must match
         self.model = self.model.to(device).eval()
 
     @torch.no_grad()

@@ -1,0 +1,28 @@
+{
+  "config": "dav2_ac_vits",
+  "run": "dav2_ac_vits_jpeg_compression-s1",
+  "dataset": "nyuv2",
+  "space": "disparity",
+  "native_align": "ls_disp",
+  "kwargs": {
+    "encoder": "vits",
+    "ac": true
+  },
+  "n_images": 654,
+  "n_dataset": 654,
+  "limit": null,
+  "gt_focal": false,
+  "depth_range": [
+    0.001,
+    10.0
+  ],
+  "corruption": "jpeg_compression",
+  "severity": 1,
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "torch": "2.5.1+cu124",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "peak_vram_gb": 0.27690839767456055,
+  "params_m": 24.785089,
+  "latency_median_s": 0.0541383000017958,
+  "latency_mean_s": 0.055054957120978604
+}

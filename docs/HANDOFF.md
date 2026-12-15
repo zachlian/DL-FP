@@ -5,6 +5,13 @@
 
 **截止：2026/12/28（一）23:59**。詳細進度與每個發現的來龍去脈在 `PLAN.md`（Progress log）。
 
+> **12/15 更新：兩個補救實驗跑完了（縮小輸入、AC-S 微調）。** 要看的只有：
+> 1. 本文件第 4 節最後的「補救實驗」（可直接寫進簡報的重點）
+> 2. `results/downscale_remedy.md`、`results/ac_vs_dav2s.md`（完整表格，文末有 Conclusion）
+> 3. 圖 `outputs/figures/downscale_remedy.png`（簡報用 `.pdf` 較清楚）
+>
+> 大綱（第 3 節）、注意事項（第 5 節）、原創性表（第 6 節）也一併更新了。
+
 ## 1. 繳交規則（`2026-DL-final-project.pdf`，檔案只在本機、不在 git）
 
 - `FP_groupXX.pptx`、`FP_groupXX.zip`（程式碼 + `README.md`，**不含資料集**）、`FP_groupXX.txt`（公開 YouTube 連結）
@@ -19,13 +26,15 @@
 | 內容 | 檔案 |
 |---|---|
 | 計畫、進度、每個發現（最完整） | `PLAN.md` |
-| 與 proposal 的差異、與官方實作的差異 | `docs/deviations.md`（第 1–4 節） |
+| 與 proposal 的差異、與官方實作的差異 | `docs/deviations.md`（第 1–5 節） |
 | AI 使用紀錄（簡報要放） | `docs/ai_usage.md`（你自己用 AI 做簡報也要加一行） |
 | 重現結果（reported vs reproduced + 差距解釋） | `docs/reproduction.md`、`results/reproduction.md` |
 | 主表：準確度、速度、VRAM、參數量 | `results/benchmark.md`、圖 `speed_accuracy.png` |
 | Robustness（5 種劣化 × 3 強度） | `results/robustness.md`、圖 `robustness_abs_rel.png`、`robustness_delta1.png` |
 | 延伸分析 A1 / A2 / B2 | `results/analysis.md`、圖 `a1_decomposition.png`、`a2_focal_scale.png`、`b2_metric.png` |
 | 解析度檢驗（Marigold） | `results/resolution_check.md` |
+| **補救實驗 1**：輸入縮成 0.5 倍（12/15 新增） | `results/downscale_remedy.md`、圖 `downscale_remedy.png` |
+| **補救實驗 2**：DepthAnything-AC-S vs DA V2-S（12/15 新增） | `results/ac_vs_dav2s.md` |
 | 質性圖：深度圖並排 + 誤差熱圖 | `qual_clean_nyuv2.png`、`qual_clean_kitti.png` |
 | 質性圖：同一張圖在各劣化下 | `qual_corruptions_nyuv2.png`、`qual_corruptions_kitti.png` |
 | 失敗案例 | `qual_worst_nyuv2.png`、`qual_worst_kitti.png`、`qual_failure_eth3d.png` |
@@ -43,7 +52,7 @@
 | 2 | 動機與研究問題 | 0:45 | proposal 第 2 頁的 4 個研究問題；各論文評估設定不一致 |
 | 3 | 三篇論文與選擇理由 | 0:45 | 判別式 ViT / 擴散生成式 / metric + 焦距，三種設計路線；proposal 第 3–4 頁（**Depth Pro 參數量改 952 M，不是 ~500 M**） |
 | 4 | 統一評估流程 | 0:45 | `PLAN.md` 末段 Evaluation protocol 表；同一套 crop / mask / 對齊 / 指標；每個模型用官方預設，不調參（等調參預算 = 0） |
-| 5 | 實驗設定 | 0:30 | 資料集 NYUv2 654 / KITTI 652 / ETH3D 454；RTX 3060 Ti 8 GB、fp16、batch 1；Marigold 論文設定 seed 1234、其他 Marigold 設定 seed 0，劣化 seed 依影像固定；總 GPU 時間約 45 h |
+| 5 | 實驗設定 | 0:30 | 資料集 NYUv2 654 / KITTI 652 / ETH3D 454；RTX 3060 Ti 8 GB、fp16、batch 1；Marigold 論文設定 seed 1234、其他 Marigold 設定 seed 0，劣化 seed 依影像固定；總 GPU 時間約 53 h |
 | 6 | Reproduced vs reported | 0:45 | Marigold 完全吻合；DA V2 KITTI +0.006 = crop 差異；Depth Pro ETH3D δ1 0.334 vs 0.415 → A2 |
 | 7 | 主表 + 速度–準確度圖 | 1:00 | `benchmark.md`、`speed_accuracy.png` |
 | 8 | 質性比較 | 0:30 | `qual_clean_*.png` |
@@ -51,6 +60,7 @@
 | 10 | A1 誤差拆解 | 0:45 | `a1_decomposition.png` |
 | 11 | A2 焦距分析 | 0:45 | `a2_focal_scale.png` + `analysis.md` A2 表 |
 | 12 | B2 跨模型 metric 對齊（負面結果） | 0:30 | `b2_metric.png` |
+| 12b | 補救實驗：縮小輸入、AC-S 微調 | 0:45 | `downscale_remedy.png` + `ac_vs_dav2s.md` 第 1 節；時間要從別頁挪（例如 7、9 各減一些） |
 | 13 | 失敗案例與限制 | 0:45 | `qual_worst_*.png`、`qual_failure_eth3d.png`、第 5 節的限制 |
 | 14 | 什麼情況用哪個模型 | 0:30 | 第 4 節最後 |
 | 15 | 與 proposal 的差異、原創性表、AI 使用宣告 | 0:30 | `deviations.md`、第 6 節、`ai_usage.md` |
@@ -85,6 +95,16 @@
 
 **解析度檢驗（因果驗證 Phase 4 的假設，`results/resolution_check.md`）**：Marigold 在 KITTI 改用原始解析度 1216 px（不降採樣到 768），高頻劣化的損失約加倍：雜訊 +22 → +48 %、JPEG +11 → +30 %、模糊 +25 → +42 %（平均三個強度），接近 NYU 的 +58 / +57 / +55 %；低頻的霧化當對照組幾乎不變（+20 → +16 %）。→ Phase 4 看到 Marigold 在 KITTI 比較 robust，主要是因為 1216 → 768 降採樣把高頻雜訊平均掉，不是資料集本身。附帶結果：原始解析度乾淨影像反而更準（AbsRel 0.101 vs 0.119），所以是「準確 vs robust」的取捨（且慢約 2.2 倍：每張 0.59 s vs 0.27 s）
 
+**補救實驗 1：輸入先縮成 0.5 倍再給模型（`results/downscale_remedy.md`，12/15）**
+- 對 DA V2-L 的高斯雜訊有效：s5 AbsRel NYU 0.093 → 0.071、KITTI 0.152 → 0.125，挽回 44 % / 37 % 的損失，不用重新訓練
+- 不是通用解法：JPEG 完全沒改善；Depth Pro 的雜訊只在 NYU 小幅改善（0.084 → 0.078），在 KITTI 八種劣化都沒改善
+- 代價：乾淨 KITTI 變差（DA V2-L +0.003、Depth Pro +0.005），乾淨 NYU 幾乎不變 → 只在確定輸入有雜訊時使用
+- 原因不明、要照實講：霧是對照組，但 Depth Pro 在 NYU 的霧也改善（挽回 22–26 %）
+
+**補救實驗 2：針對劣化微調有沒有用（`results/ac_vs_dav2s.md`，12/15）**
+- DepthAnything-AC-S（由 DA V2-S 微調、架構相同）幾乎沒有進步：15 種劣化平均 AbsRel NYU 0.070 → 0.069、KITTI 0.113 → 0.112；mRR 差 NYU +0.0012（顯著但極小）、KITTI +0.0017（不顯著）；乾淨影像還略差
+- 換大模型有用得多：noise s5 在 NYU 是 AC-S 0.122、DA V2-L 0.093（參數 25 M → 335 M）
+
 **什麼情況用哪個模型（建議）**
 - 只要相對深度、要快、要穩：DA V2（S 版 0.05 s，L 版最準且最 robust）
 - 需要公尺單位、沒有 GT：Depth Pro；有相機內參就把焦距餵給它；注意室外大場景（ETH3D）尺度會錯很多、怕模糊
@@ -97,6 +117,9 @@
 - 我們的劣化是在模型輸入解析度上做，和 RoboDepth 的 640×192 不同，數字不能直接和 RoboDepth 表格比
 - DA V2 論文的 ETH3D 數字用的是不同的評估流程，不能直接比
 - A1 的「單調映射」層是我們自己加的分析（isotonic regression），是原創部分，可以強調
+- AC-S 訓練時看過低光（含感測器雜訊）和霧；**沒有**用單獨的高斯雜訊、JPEG、失焦模糊（依官方程式碼）。所以只有低光和霧要註明「訓練時看過」
+- AC-S 公開權重的 encoder 和 DA V2-S 完全相同，只有 decoder 不同，因此不能推論成「微調整個網路也沒用」
+- 補救實驗的顯著性用場景 bootstrap（10,000 次），沒有做多重比較校正；縮圖只測了 0.5 倍和 s3、s5
 - 不要引用子集的數字（例如只看 KITTI 前 40 張，焦距的結論會相反）
 - Training time / data efficiency：zero-shot 推論，不適用，要明講
 
@@ -104,9 +127,9 @@
 
 | 類別 | 項目 |
 |---|---|
-| 沿用（外部程式碼 / 模型） | 三個模型的官方程式碼與預訓練權重（`third_party/` 子模組；Marigold 透過 `diffusers`）；Marigold 的評估資料切分、crop、mask；`imagecorruptions` 套件與 RoboDepth 的低光函式；RoboDepth 的 DEE / mRR / mCE 定義 |
+| 沿用（外部程式碼 / 模型） | 三個模型的官方程式碼與預訓練權重（`third_party/` 子模組；Marigold 透過 `diffusers`）；Marigold 的評估資料切分、crop、mask；DepthAnything-AC 的公開權重（cc-by-nc-4.0）；`imagecorruptions` 套件與 RoboDepth 的低光函式；RoboDepth 的 DEE / mRR / mCE 定義 |
 | 修改 | Marigold 的對齊與指標改寫成 NumPy（已驗證與官方一致）；劣化改在模型輸入解析度上做、依影像固定 seed；Depth Pro 傳入焦距的 bug 修正 |
-| 新增 | 統一的模型介面與評估流程（`src/`、`scripts/run_eval.py`）；所有 sweep 與報表腳本；robustness 實驗設計；A1 誤差拆解（含單調映射層與深度區間）；A2 焦距分析；B2 跨模型對齊；解析度檢驗；質性圖 |
+| 新增 | 統一的模型介面與評估流程（`src/`、`scripts/run_eval.py`）；所有 sweep 與報表腳本；robustness 實驗設計；A1 誤差拆解（含單調映射層與深度區間）；A2 焦距分析；B2 跨模型對齊；解析度檢驗；縮小輸入的補救實驗；AC-S vs DA V2-S 同架構對照；場景 bootstrap 顯著性；質性圖 |
 
 ## 7. 待辦清單
 
@@ -116,11 +139,11 @@
 - [ ] `docs/ai_usage.md` 補上做簡報時的 AI 使用（如果有）
 - [ ] 打包 `FP_groupXX.zip`：程式碼 + README，不含 `data/`、`weights/`、`outputs/preds/`。最簡單：在 repo 根目錄執行
       `git archive --format=zip -o FP_groupXX.zip HEAD`（只包 git 追蹤的檔案；`third_party/` 子模組不會包進去，README 有 `git clone --recursive` 說明）。
-      `results/runs/` 和 `results/analysis/` 的逐張 CSV 約 120 MB，若 zip 有大小限制可以排除
+      `results/runs/` 和 `results/analysis/` 的逐張 CSV 約 170 MB，若 zip 有大小限制可以排除
 - [ ] 檢查三個檔名、zip 內容、影片連結可以公開觀看
 - [ ] Peer review
 
 ## 8. 如果真的需要重跑
 
-需要資料集（`data/`，約 48 GB，不在 git）與 conda 環境（`README.md`）。全部重跑約 45 GPU 小時（README 列了各階段指令與時間）。
+需要資料集（`data/`，約 48 GB，不在 git）與 conda 環境（`README.md`）。全部重跑約 53 GPU 小時（README 列了各階段指令與時間）。
 存下的劣化預測（`outputs/preds/*_savepred/`，26.8 GB）只在原本那台電腦上；簡報用不到。

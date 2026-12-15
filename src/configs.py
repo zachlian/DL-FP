@@ -28,6 +28,11 @@ CONFIGS: dict[str, tuple[str, dict, dict]] = {
     # i.e. KITTI processed at 1216 px (no downsampling) -- tests the Phase 4 resolution hypothesis
     "marigold_v1-1_s4_e1_native": ("marigold", dict(version="v1-1", steps=4, ensemble=1,
                                                     processing_resolution=0), {}),
+    # downscaling remedy: the (corrupted) input is shrunk to half size before the unchanged model
+    "dav2_vitl_half": ("dav2", dict(encoder="vitl", pre_scale=0.5), {}),
+    "depthpro_fp16_half": ("depthpro", dict(fp16=True, pre_scale=0.5), {}),
+    # DepthAnything-AC: DA V2-S fine-tuned for robustness, compared with dav2_vits
+    "dav2_ac_vits": ("dav2", dict(encoder="vits", ac=True), {}),
     "marigold_v1-0_s50_e10": ("marigold", MARIGOLD_PAPER,
                               {"eth3d": dict(processing_resolution=760)}),
     # paper Table 1 "w/o ensemble" row: same setting, one run

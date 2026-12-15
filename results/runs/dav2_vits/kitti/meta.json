@@ -21,5 +21,7 @@
   "peak_vram_gb": 1.1755409240722656,
   "params_m": 24.785089,
   "latency_median_s": 0.1770682000023953,
-  "latency_mean_s": 0.1771815494623839
+  "latency_mean_s": 0.1771815494623839,
+  "corruption": null,
+  "severity": 0
 }

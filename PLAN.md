@@ -158,6 +158,12 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
     noise). → Phase 4 hypothesis confirmed: downsampling averages out high-frequency corruption. Clean KITTI is
     better at native resolution (0.101 vs 0.119), so native = more accurate but less robust
   - [x] 12/12 Qualitative figures `outputs/figures/qual_*.png` (`scripts/make_qualitative.py`)
+- [x] 12/15 Two remedy experiments (`bash scripts/run_remedies.sh`, 7.6 h; `python scripts/make_remedies_report.py`)
+  - Input shrunk to 0.5x (`results/downscale_remedy.md`, `outputs/figures/downscale_remedy.png`): recovers 44 % (NYU) /
+    37 % (KITTI) of DA V2-L's noise s5 loss; no JPEG gain; Depth Pro gains little on NYU noise and nothing on KITTI;
+    clean KITTI gets worse (+0.003 / +0.005 AbsRel)
+  - DepthAnything-AC-S vs DA V2-S (`results/ac_vs_dav2s.md`): gain very small, mRR +0.0012 NYU (significant),
+    +0.0017 KITTI (n.s.); clean slightly worse; a larger encoder (V2-L) helps far more
 - [ ] Phase 6 slides + video + submission (handed to the teammate, `docs/HANDOFF.md`)
 
 ## Coverage checklist (what the TA grades)

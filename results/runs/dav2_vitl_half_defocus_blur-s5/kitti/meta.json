@@ -1,0 +1,28 @@
+{
+  "config": "dav2_vitl_half",
+  "run": "dav2_vitl_half_defocus_blur-s5",
+  "dataset": "kitti",
+  "space": "disparity",
+  "native_align": "ls_disp",
+  "kwargs": {
+    "encoder": "vitl",
+    "pre_scale": 0.5
+  },
+  "n_images": 652,
+  "n_dataset": 652,
+  "limit": null,
+  "gt_focal": false,
+  "depth_range": [
+    1e-05,
+    80.0
+  ],
+  "corruption": "defocus_blur",
+  "severity": 5,
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "torch": "2.5.1+cu124",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "peak_vram_gb": 4.108158111572266,
+  "params_m": 335.315649,
+  "latency_median_s": 0.9855664999995496,
+  "latency_mean_s": 0.9854516528417682
+}

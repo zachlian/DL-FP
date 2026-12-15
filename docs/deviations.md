@@ -56,5 +56,12 @@ We reuse the RoboDepth corruption code path (`imagecorruptions` + RoboDepth's ow
 | — (not in the proposal) | Resolution check: Marigold v1-1 4-step at the input resolution on KITTI (1216 px instead of 768 px), clean + 15 corruption conditions (`results/resolution_check.md`) | Tests the Phase 4 explanation of Marigold's smaller corruption losses on KITTI |
 | Qualitative figures: depth maps side by side, error heat maps | `outputs/figures/qual_*.png`; images picked automatically (median / 90th percentile of the mean AbsRel, each model's worst image) | Fixed rule, no hand-picking |
 
+## 5. Robustness remedies (not in the proposal)
+
+| What | Setting | Reason |
+|---|---|---|
+| Downscaling remedy (`dav2_vitl_half`, `depthpro_fp16_half`) | The corrupted image is shrunk to 0.5x with INTER_AREA before the unchanged model (`src/models/prescale.py`); clean + noise, JPEG, blur, fog at severities 3 and 5 | Follow-up of the resolution check, replaces B1. We do not lower DA V2's `input_size` instead: 266 would be 0.55x on NYUv2 but 0.76x on KITTI, and its cubic resize has no anti-aliasing. Fog, not low light, is the control because RoboDepth's low light adds noise |
+| DepthAnything-AC-S vs DA V2-S (`dav2_ac_vits`, `dav2_vits`) | AC weights in the official DA V2 code; all 15 corruption conditions | Same architecture; checked identical to the AC repository's network on the same input tensor. Its `geo_prior_gen.weight` is only used in training. The AC inference script rounds the input width up to a multiple of 14 (NYUv2 700 px), we use DA V2's rounding (686 px) for both models |
+
 Code fix: the official Depth Pro `infer()` fails when `f_px` is a Python float (it calls `f_px.squeeze()`);
 our wrapper passes a tensor (`src/models/depthpro.py`). No effect on runs without the true focal length.

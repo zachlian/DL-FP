@@ -1,0 +1,28 @@
+{
+  "config": "depthpro_fp16_half",
+  "run": "depthpro_fp16_half_jpeg_compression-s5",
+  "dataset": "nyuv2",
+  "space": "metric_depth",
+  "native_align": "raw",
+  "kwargs": {
+    "fp16": true,
+    "pre_scale": 0.5
+  },
+  "n_images": 654,
+  "n_dataset": 654,
+  "limit": null,
+  "gt_focal": false,
+  "depth_range": [
+    0.001,
+    10.0
+  ],
+  "corruption": "jpeg_compression",
+  "severity": 5,
+  "gpu": "NVIDIA GeForce RTX 3060 Ti",
+  "torch": "2.5.1+cu124",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "peak_vram_gb": 3.7005367279052734,
+  "params_m": 951.99133,
+  "latency_median_s": 0.6699988000000303,
+  "latency_mean_s": 0.6697899196018873
+}
