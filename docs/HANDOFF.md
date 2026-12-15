@@ -10,6 +10,11 @@
 > 2. `results/downscale_remedy.md`、`results/ac_vs_dav2s.md`（完整表格，文末有 Conclusion）
 > 3. 圖 `outputs/figures/downscale_remedy.png`（簡報用 `.pdf` 較清楚）
 >
+> **顯著性檢定也放進來了**：`results/significance.md`（先看開頭的「重點」表；腳本 `scripts/make_significance.py`）。
+> 和你原本的版本相比，數字沒變，只更正了三格文字：ETH3D 的 δ1（DA V2-L 顯著優於 Marigold）、A2 補上 NYUv2 模糊、
+> B2（KITTI 乾淨影像差 0.010、noise s5 差 0.023，不是「都在 0.006 以內」）。重跑腳本會保留「重點」表。
+> 第 4 節的舊結論已依檢定結果改寫，**請以新版為準**。
+>
 > 大綱（第 3 節）、注意事項（第 5 節）、原創性表（第 6 節）也一併更新了。
 
 ## 1. 繳交規則（`2026-DL-final-project.pdf`，檔案只在本機、不在 git）
@@ -33,6 +38,7 @@
 | Robustness（5 種劣化 × 3 強度） | `results/robustness.md`、圖 `robustness_abs_rel.png`、`robustness_delta1.png` |
 | 延伸分析 A1 / A2 / B2 | `results/analysis.md`、圖 `a1_decomposition.png`、`a2_focal_scale.png`、`b2_metric.png` |
 | 解析度檢驗（Marigold） | `results/resolution_check.md` |
+| **顯著性檢定**（12/15 新增）：哪些差距可以講、哪些要改說法 | `results/significance.md` |
 | **補救實驗 1**：輸入縮成 0.5 倍（12/15 新增） | `results/downscale_remedy.md`、圖 `downscale_remedy.png` |
 | **補救實驗 2**：DepthAnything-AC-S vs DA V2-S（12/15 新增） | `results/ac_vs_dav2s.md` |
 | 質性圖：深度圖並排 + 誤差熱圖 | `qual_clean_nyuv2.png`、`qual_clean_kitti.png` |
@@ -68,17 +74,20 @@
 ## 4. 重點結論（直接可用；數字都出自 `results/`）
 
 **準確度（各模型在自己論文的對齊方式下，AbsRel）**
-- NYUv2 最佳 DA V2-L 0.043、Depth Pro 0.044；KITTI 最佳 Depth Pro 0.074（DA V2-L 0.080）；ETH3D 最佳 DA V2-L 0.052
+- NYUv2：DA V2-L 0.043 與 Depth Pro 0.044 **打平**（差距不顯著）
+- KITTI：Depth Pro 0.074 **略優**於 DA V2-L 0.080，但跨 drive 不穩定（場景 CI 含 0）
+- ETH3D：DA V2-L 0.052、Depth Pro 0.057、Marigold 0.061，AbsRel 差距**不顯著**（只有 13 個場景）；δ1 上 DA V2-L 顯著優於 Marigold（0.983 vs 0.961）
+- Marigold 在 NYUv2、KITTI 都顯著較差
 - 相對深度模型只在自己的輸出空間對齊才有意義：DA V2 改用 depth 空間對齊，AbsRel 變成 0.17–0.24（`benchmark.md` 2a）
-- 直接輸出 metric：NYU 上 Depth Pro δ1 0.935 最好；KITTI 上 DA V2 metric outdoor 0.849；ETH3D 上所有 metric 模型都失敗（δ1 ≤ 0.36）
+- 直接輸出 metric：NYU 上 Depth Pro δ1 0.935 顯著最好；KITTI 上 DA V2 metric outdoor 0.849 與 Depth Pro 0.826 **差不多**（場景 CI 含 0）；ETH3D 上所有 metric 模型都失敗（δ1 ≤ 0.36）
 - 速度：DA V2-S 每張 0.05 s … Marigold 論文設定每張 32–42 s；Marigold 1 步在 NYU/ETH3D 幾乎追上論文設定（0.058 vs 0.055），KITTI 不行（0.131 vs 0.099）
 
 **重現**：Marigold NYU 0.055 / 0.964、KITTI 0.099 / 0.915，與論文完全吻合；DA V2-L NYU 0.043（論文 0.045），KITTI 0.080（論文 0.074，差距來自 crop，用 Garg crop 是 0.069）；Depth Pro ETH3D δ1 0.334（論文 41.5）
 
 **Robustness（RoboDepth 指標）**
-- 整體 DA V2-L 最穩（mRR NYU 0.989 / KITTI 0.972），Depth Pro 次之（0.976 / 0.956），Marigold 4-step 最差（0.957 / 0.946）
+- 整體 DA V2-L 最穩（mRR NYU 0.989 / KITTI 0.972），Depth Pro 次之（0.976 / 0.956），Marigold 4-step 最差（0.957 / 0.946）；與 DA V2-L 的差距都顯著
 - 每個模型有自己的弱點：DA V2-L 怕雜訊、Depth Pro 怕失焦模糊、Marigold 怕低光
-- 排名會變：乾淨 KITTI 上 Depth Pro 贏 DA V2-L，但模糊或 JPEG 下 DA V2-L 贏
+- 排名會變：乾淨 KITTI 上兩者接近（Depth Pro 略優），但模糊（s1 起）和 JPEG s5 下 DA V2-L 顯著較好；反過來，雜訊 s5 下 Depth Pro 在兩個資料集都顯著較好
 
 **A1 誤差拆解**（raw → LS 對齊 → 最佳單調映射）
 - 對齊後剩下的誤差 67–84 % 是局部結構誤差，任何整體深度映射都修不掉
@@ -87,7 +96,7 @@
 
 **A2 焦距**
 - Depth Pro 的焦距估計受劣化影響很大：KITTI f_pred/f_gt 乾淨 1.10 → noise s5 1.46
-- 給真實焦距能消掉大半 metric 退化（KITTI JPEG s5 0.285 → 0.156、fog s5 0.249 → 0.134），但不是全部：NYU 的低光 / 霧化焦距正確、誤差照樣加倍
+- 給真實焦距能消掉大半 metric 退化（KITTI JPEG s5 0.285 → 0.156、fog s5 0.249 → 0.134），但不是全部：NYU 的低光 / 霧化焦距正確、誤差照樣加倍（給真實焦距沒有顯著改善）；KITTI noise s5 也不顯著，模糊 s5 反而顯著變差（0.198 → 0.226）
 - NYU 焦距幾乎全對：NYUv2 只當測試集，但訓練資料有 ScanNet、ARKitScenes、DIML 等室內 RGB-D（論文 v2 **Table 15**，已逐字確認）
 - ETH3D 的失敗不是焦距：尺度誤差依場景（室內 ~1、室外 facade ×4.1），同場景內跟焦距估計無關（相關 −0.06）
 
@@ -106,7 +115,7 @@
 - 換大模型有用得多：noise s5 在 NYU 是 AC-S 0.122、DA V2-L 0.093（參數 25 M → 335 M）
 
 **什麼情況用哪個模型（建議）**
-- 只要相對深度、要快、要穩：DA V2（S 版 0.05 s，L 版最準且最 robust）
+- 只要相對深度、要快、要穩：DA V2（S 版 0.05 s，L 版整體最 robust，準確度與 Depth Pro 相當）
 - 需要公尺單位、沒有 GT：Depth Pro；有相機內參就把焦距餵給它；注意室外大場景（ETH3D）尺度會錯很多、怕模糊
 - 影像乾淨、要細節、不在乎速度：Marigold（論文設定最慢）；低光或雜訊環境避免使用
 
@@ -117,6 +126,7 @@
 - 我們的劣化是在模型輸入解析度上做，和 RoboDepth 的 640×192 不同，數字不能直接和 RoboDepth 表格比
 - DA V2 論文的 ETH3D 數字用的是不同的評估流程，不能直接比
 - A1 的「單調映射」層是我們自己加的分析（isotonic regression），是原創部分，可以強調
+- 顯著性以場景 bootstrap 的 CI 為準（同場景影像高度相關）；顯著不等於重要，例如 B2 在 NYUv2 只差約 0.003；不要從表格裡挑新的顯著結果
 - AC-S 訓練時看過低光（含感測器雜訊）和霧；**沒有**用單獨的高斯雜訊、JPEG、失焦模糊（依官方程式碼）。所以只有低光和霧要註明「訓練時看過」
 - AC-S 公開權重的 encoder 和 DA V2-S 完全相同，只有 decoder 不同，因此不能推論成「微調整個網路也沒用」
 - 補救實驗的顯著性用場景 bootstrap（10,000 次），沒有做多重比較校正；縮圖只測了 0.5 倍和 s3、s5

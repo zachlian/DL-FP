@@ -64,6 +64,9 @@ python scripts/make_qualitative.py           # depth / error / corruption / fail
 bash scripts/run_remedies.sh
 python scripts/make_remedies_report.py
 
+# Significance of the main comparisons (paired bootstrap, CPU, ~10 s) -> results/significance.md
+python scripts/make_significance.py
+
 # one run by hand, e.g.
 python scripts/run_eval.py --config dav2_vitl --dataset nyuv2 [--corruption fog --severity 3] [--gt-focal]
 ```

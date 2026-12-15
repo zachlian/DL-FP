@@ -164,6 +164,9 @@ Must-do: phases 0–4, A1, A2, B2. Optional: B1, Marigold paper setting on corru
     clean KITTI gets worse (+0.003 / +0.005 AbsRel)
   - DepthAnything-AC-S vs DA V2-S (`results/ac_vs_dav2s.md`): gain very small, mRR +0.0012 NYU (significant),
     +0.0017 KITTI (n.s.); clean slightly worse; a larger encoder (V2-L) helps far more
+- [x] 12/15 Significance tests by the teammate added (`results/significance.md`, `scripts/make_significance.py`); wording of
+  ETH3D δ1, A2 and B2 corrected, HANDOFF section 4 reworded (NYUv2: DA V2-L and Depth Pro tie; KITTI: Depth Pro slightly
+  better, not stable across drives). Where older entries above differ, `significance.md` is the current wording
 - [ ] Phase 6 slides + video + submission (handed to the teammate, `docs/HANDOFF.md`)
 
 ## Coverage checklist (what the TA grades)
